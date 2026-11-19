@@ -1,0 +1,270 @@
+@reference "tailwindcss";
+
+/* 斷點：< md 手機（週列取代月曆）；md～lg 平板（左欄兩張卡並排在上）；≥ lg 桌機（左欄 400px + 列表） */
+
+.home-layout {
+  @apply flex h-full w-full flex-col gap-4 p-4 md:p-5;
+  @apply max-lg:overflow-y-auto lg:overflow-hidden;
+}
+
+/* ---------- 頁首 ---------- */
+.page-head {
+  @apply flex flex-wrap items-center justify-between gap-4;
+  /* 與大標題並排，按鈕加高（DESIGN.md 記載的例外） */
+  --k-barbutton-height: 40px;
+
+  .page-title-group {
+    @apply flex flex-wrap items-baseline gap-x-3 gap-y-1;
+  }
+  /* m-0：蓋掉 Material typography 給 h1／p 的下邊距，否則標題區偏高、按鈕無法與標題置中對齊 */
+  .page-title {
+    @apply m-0 text-2xl font-bold text-gray-800 md:text-3xl;
+  }
+  .page-subtitle {
+    @apply m-0 text-sm text-gray-600 md:text-base;
+  }
+}
+
+/* ---------- 手機週列 ---------- */
+.week {
+  @apply flex flex-col gap-2 md:hidden;
+
+  .week-head {
+    @apply flex items-center justify-between;
+  }
+  .week-title {
+    @apply font-bold text-gray-800;
+  }
+  .month-btn {
+    @apply inline-flex h-11 cursor-pointer items-center gap-1 px-2 font-medium text-cyan-800;
+  }
+  .week-strip {
+    @apply flex gap-1.5;
+  }
+  .week-day {
+    @apply flex h-15 min-w-0 flex-1 cursor-pointer flex-col items-center justify-center gap-0.5;
+    @apply rounded-xl border bg-white text-gray-800;
+    border-color: var(--k-panel-border-color);
+
+    &.is-selected {
+      @apply border-cyan-700 bg-cyan-700 text-white;
+    }
+  }
+  .week-day-name {
+    @apply text-xs;
+  }
+  .week-day-num {
+    @apply text-lg font-bold;
+  }
+}
+
+/* ---------- 主體 ---------- */
+.home-body {
+  @apply flex flex-col gap-4;
+  @apply lg:min-h-0 lg:flex-1 lg:flex-row;
+}
+
+.left-section {
+  @apply flex w-full flex-col gap-4;
+  @apply md:grid md:grid-cols-2 md:items-start;
+  @apply lg:flex lg:w-120 lg:shrink-0 lg:items-stretch lg:overflow-y-auto;
+}
+
+/* 白底線框面板，與 k-form 同一套外框與圓角 */
+.panel {
+  @apply rounded-xl border bg-white;
+  border-color: var(--k-panel-border-color);
+}
+
+.summary-card {
+  @extend .panel;
+  @apply flex flex-col gap-5 p-6 text-gray-800;
+
+  /* 視窗較矮時收回原本的緊湊間距，讓月曆仍放得下 */
+  @media (width >= 64rem) and (height < 48rem) {
+    @apply gap-3 p-5;
+
+    .summary-stats .summary-stat {
+      @apply py-2;
+    }
+  }
+
+  .summary-head {
+    @apply flex items-baseline justify-between gap-4;
+  }
+  .summary-title {
+    @apply m-0 text-lg font-bold;
+  }
+  .summary-count {
+    @apply m-0 flex items-baseline gap-2 text-3xl leading-none font-bold text-cyan-700 tabular-nums;
+  }
+  .summary-unit {
+    @apply text-base font-normal text-gray-600;
+  }
+  /* 四個狀態兩兩一列，欄列之間以細線分隔 */
+  .summary-stats {
+    @apply grid grid-cols-2 border-t border-gray-300;
+  }
+  .summary-stat {
+    @apply flex items-baseline justify-between px-3 py-5;
+
+    &:nth-child(even) {
+      @apply border-l border-gray-200;
+    }
+    &:nth-child(-n + 2) {
+      @apply border-b border-gray-200;
+    }
+  }
+  .summary-stat-label {
+    @apply text-sm text-gray-600;
+  }
+  .summary-stat-num {
+    @apply text-lg leading-none font-bold tabular-nums;
+  }
+}
+
+.calendar-card {
+  @extend .panel;
+  @apply p-5 max-md:hidden;
+  /* 桌機版吃掉左欄剩餘高度，底部與右側預約列表對齊 */
+  @apply lg:flex lg:flex-1 lg:flex-col;
+
+  .card-title {
+    @apply mb-2 text-lg font-bold text-gray-800;
+  }
+
+  /* 平板寬度卡片只有半欄，日期格縮小才放得下 */
+  @media (width >= 48rem) and (width < 64rem) {
+    .datepicker-wrap {
+      --p-datepicker-date-width: 2.25rem;
+      --p-datepicker-date-height: 2.25rem;
+    }
+  }
+
+  /* 桌機版：日期格高度只是下限，日期列平均撐滿卡片剩餘高度，月份週數不同也不留空白 */
+  @media (width >= 64rem) {
+    .datepicker-wrap {
+      @apply flex min-h-0 flex-1 flex-col;
+      --p-datepicker-date-width: 2.25rem;
+      --p-datepicker-date-height: 2.25rem;
+      --p-datepicker-date-padding: 0;
+
+      @media (height < 48rem) {
+        --p-datepicker-date-height: 2rem;
+      }
+    }
+
+    ::ng-deep {
+      p-datepicker,
+      .p-datepicker,
+      .p-datepicker-panel,
+      .p-datepicker-calendar {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        min-height: 0;
+      }
+
+      .p-datepicker-calendar-container {
+        flex: 1;
+        min-height: 0;
+      }
+
+      .p-datepicker-day-view {
+        flex: 1;
+      }
+    }
+  }
+}
+
+/* PrimeNG DatePicker（inline）：以官方 design token 調整尺寸與品牌色 */
+.datepicker-wrap {
+  @apply text-base;
+  --p-datepicker-panel-border-color: transparent;
+  --p-datepicker-panel-padding: 0;
+  --p-datepicker-header-padding: 0 0 0.75rem 0;
+  --p-datepicker-date-width: 2.75rem;
+  --p-datepicker-date-height: 2.75rem;
+  --p-datepicker-date-selected-background: var(--color-cyan-700);
+  --p-datepicker-date-selected-color: var(--color-white);
+  --p-datepicker-today-background: var(--color-cyan-50);
+  --p-datepicker-today-color: var(--color-cyan-800);
+
+  /* 手機版底部抽屜扣掉內距後放不下 2.75rem 的七欄日期格 */
+  @media (width < 48rem) {
+    --p-datepicker-date-width: 2.25rem;
+    --p-datepicker-date-height: 2.25rem;
+  }
+}
+
+/* ---------- 預約列表 ---------- */
+.right-section {
+  @extend .panel;
+  @apply flex w-full min-w-0 flex-col overflow-hidden;
+  @apply lg:min-h-0;
+}
+
+.list-head {
+  @apply flex items-center gap-2 px-5 py-4;
+
+  .list-title {
+    @apply m-0 text-lg font-bold text-gray-800;
+  }
+  .list-count {
+    @apply text-sm text-gray-600;
+  }
+}
+
+.schedule-list {
+  @apply flex flex-col lg:min-h-0 lg:flex-1 lg:overflow-y-auto;
+}
+
+.schedule-row {
+  @apply grid w-full cursor-pointer items-center gap-x-4 gap-y-2 border-t border-gray-300 bg-white px-5 py-4 text-left;
+  @apply transition-colors hover:bg-slate-50;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: 'time info status';
+
+  @media (width < 48rem) {
+    @apply items-start px-4;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      'time info'
+      'time status';
+  }
+}
+
+.time-box {
+  @apply flex h-10 min-w-16 items-center justify-center rounded border px-2 text-lg font-bold text-cyan-800 tabular-nums;
+  border-color: var(--k-panel-border-color);
+  grid-area: time;
+}
+
+.row-info {
+  @apply flex min-w-0 flex-col items-start gap-2;
+  grid-area: info;
+}
+
+.row-name {
+  @apply flex flex-wrap items-baseline gap-2;
+}
+
+.pet-name {
+  @apply text-base font-bold text-gray-800;
+}
+
+.pet-breed {
+  @apply text-sm text-gray-600;
+}
+
+.service-name {
+  @apply rounded bg-cyan-50 px-2.5 py-1 text-sm font-medium text-cyan-800;
+}
+
+.row-status {
+  grid-area: status;
+}
+
+.empty {
+  @apply border-t border-gray-300 px-5 py-10 text-center text-gray-600;
+}

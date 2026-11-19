@@ -1,0 +1,69 @@
+<app-layout>
+  <app-edit-bar
+    top
+    [mode]="mode()"
+    [showDelete]="false"
+    [showEdit]="!isSubmitting()"
+    [showAdd]="!isSubmitting()"
+    [showStatus]="true"
+    [isActive]="isActive()"
+    [statusDisabled]="isSubmitting()"
+    (save)="onSave()"
+    (cancelClick)="onCancel()"
+    (add)="onAdd()"
+    (edit)="onEdit()"
+    (statusToggle)="toggleStatus()"
+  ></app-edit-bar>
+
+  <form content [formGroup]="form" class="k-form">
+    <app-form-field title="適用種類" [width]="45" [required]="true">
+      @if (mode() === 'a') {
+        <app-input-select formControlName="speciesUid" [options]="speciesOptions()" [isShowClear]="false" />
+      } @else {
+        <input type="text" class="k-input" readonly [value]="speciesName()" title="適用種類建立後無法修改" />
+      }
+    </app-form-field>
+
+    <app-form-field title="部位名稱" [width]="45" [required]="true">
+      <input type="text" class="k-input" maxlength="24" formControlName="name" />
+    </app-form-field>
+
+    <app-form-field title="選取方式" [width]="45" [required]="true">
+      <app-input-radio [options]="isMultiOptions" [itemWidth]="50" formControlName="isMulti"></app-input-radio>
+    </app-form-field>
+
+    <app-form-field title="排序" [width]="45" [required]="true">
+      <app-input-number mode="num" [isNumber]="true" [min]="0" [max]="9999" formControlName="seq"></app-input-number>
+    </app-form-field>
+  </form>
+
+  <mat-tab-group content [mat-stretch-tabs]="false" class="k-tabgroup">
+    <mat-tab label="選項">
+      <div class="h-full">
+        <app-edit-grid
+          [formArray]="items"
+          [colDefs]="itemColDefs"
+          [mode]="mode()"
+          [createGroup]="createItemGroup"
+          [openDialog]="openItemDlg"
+        ></app-edit-grid>
+      </div>
+    </mat-tab>
+  </mat-tab-group>
+</app-layout>
+
+<ng-template #itemDialogTemplate>
+  <form [formGroup]="itemForm">
+    <app-edit-dialog [title]="editDlgMode() === 'a' ? '新增選項' : '編輯選項'" [form]="itemForm" [mode]="editDlgMode()">
+      <app-form-field title="選項名稱" [width]="50" [titleWidth]="90" [required]="true">
+        <input type="text" class="k-input" maxlength="24" formControlName="name" />
+      </app-form-field>
+      <app-form-field title="排序" [width]="50" [titleWidth]="90" [required]="true">
+        <app-input-number mode="num" [isNumber]="true" [min]="0" [max]="9999" formControlName="seq"></app-input-number>
+      </app-form-field>
+      <app-form-field title="狀態" [width]="50" [titleWidth]="90" [required]="true">
+        <app-input-radio [options]="statusOptions" [itemWidth]="50" formControlName="status"></app-input-radio>
+      </app-form-field>
+    </app-edit-dialog>
+  </form>
+</ng-template>

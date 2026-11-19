@@ -1,0 +1,78 @@
+// species 模組資料結構（本模組定案版本）
+
+Table species {
+  pk varchar(36) [pk, default: `uuid_generate_v7()`]
+  speciesid varchar(4) [not null, unique, note: '種類代碼(狗=D、貓=C)']
+  name varchar(24) [not null, note: '種類名稱']
+  status varchar(20) [not null, default: 'ACTIVE', note: '啟用=ACTIVE、停用=INACTIVE，只允許這兩個值。種類停用時，底下體型、品種、毛質一律不可選']
+  ver integer [not null, default: 0]
+  createtime timestamp(6) [not null, default: `now()`]
+  updatetime timestamp(6)
+
+  Note: '''
+    種類主檔，以停用取代刪除。底下掛三張子表，隨主表一起存檔。
+    被引用處：pet.speciesuid、basicsvc.speciesuid、extrasvc.speciesuid
+    存檔時須檢查，違反回 400：
+    1. 子表列的 unique 約束（見各子表）；訊息須指出是哪一筆
+    2. species_variety.coattypeuid 不為 null 時，必須指向同一種類的 species_coat
+    3. 子表列被引用時不可刪除（引用處見各子表 Note）；訊息須指出是哪一筆
+  '''
+}
+
+Table species_size {
+  pk varchar(36) [pk, default: `uuid_generate_v7()`]
+  speciesuid varchar(36) [not null, note: '所屬種類', ref: > species.pk]
+  name varchar(24) [not null, note: '體型名稱']
+  weightmin decimal(4,1) [not null, note: '體重下限(含)，單位公斤；須介於 0～999.9']
+  status varchar(20) [not null, default: 'ACTIVE', note: '啟用=ACTIVE、停用=INACTIVE，只允許這兩個值']
+  createtime timestamp(6) [not null, default: `now()`]
+  updatetime timestamp(6)
+
+  indexes {
+    (speciesuid, name) [unique]
+    (speciesuid, weightmin) [unique]
+  }
+
+  Note: '''
+    種類的體型分級。種類底下沒有任何體型列，代表該種類不分體型。
+    被引用處：pet.sizeuid、extrasvc_price.sizeuid
+  '''
+}
+
+Table species_variety {
+  pk varchar(36) [pk, default: `uuid_generate_v7()`]
+  speciesuid varchar(36) [not null, note: '所屬種類', ref: > species.pk]
+  name varchar(24) [not null, note: '品種名稱']
+  fee decimal(10,2) [note: '固定加價金額，為建議底價。null 代表此品種不加費；有值時必須大於 0']
+  coattypeuid varchar(36) [note: '建議毛質。null 代表不建議；毛孩建檔選品種時帶出，已停用的毛質不帶出', ref: > species_coat.pk]
+  status varchar(20) [not null, default: 'ACTIVE', note: '啟用=ACTIVE、停用=INACTIVE，只允許這兩個值']
+  createtime timestamp(6) [not null, default: `now()`]
+  updatetime timestamp(6)
+
+  indexes {
+    (speciesuid, name) [unique]
+  }
+
+  Note: '''
+    種類的品種。fee 僅適用基本服務(洗/剪)，一張訂單只收一次，不隨基本服務項目數量倍增。
+    被引用處：pet.varietyuid、svcorder_item.varietyuid
+  '''
+}
+
+Table species_coat {
+  pk varchar(36) [pk, default: `uuid_generate_v7()`]
+  speciesuid varchar(36) [not null, note: '所屬種類', ref: > species.pk]
+  name varchar(24) [not null, note: '毛質名稱']
+  status varchar(20) [not null, default: 'ACTIVE', note: '啟用=ACTIVE、停用=INACTIVE，只允許這兩個值']
+  createtime timestamp(6) [not null, default: `now()`]
+  updatetime timestamp(6)
+
+  indexes {
+    (speciesuid, name) [unique]
+  }
+
+  Note: '''
+    種類的毛質選項。
+    被引用處：pet.coattypeuid、basicsvc_price.coattypeuid、extrasvc_price.coattypeuid、species_variety.coattypeuid
+  '''
+}

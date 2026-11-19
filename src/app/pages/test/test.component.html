@@ -1,0 +1,94 @@
+<app-layout>
+  <app-edit-bar
+    top
+    [mode]="mode()"
+    [showDelete]="false"
+    [showAdd]="false"
+    (edit)="onEdit()"
+    (cancelClick)="onCancel()"
+    (save)="onSave()"
+  />
+
+  <form content [formGroup]="form" class="k-form">
+    <app-form-field title="登入帳號" [width]="50" [required]="true">
+      <input type="text" class="k-input" formControlName="account" />
+    </app-form-field>
+
+    <app-form-field title="使用者姓名" [width]="50" [required]="true">
+      <input type="text" class="k-input" formControlName="name" />
+    </app-form-field>
+
+    <app-form-field title="電子郵件" [width]="50">
+      <input type="email" class="k-input" formControlName="email" placeholder="user@company.com" />
+    </app-form-field>
+
+    <app-form-field title="分機號碼(數字)" [width]="50">
+      <app-input-number formControlName="phone"></app-input-number>
+    </app-form-field>
+
+    <app-form-field title="所屬部門" [width]="50">
+      <app-input-select formControlName="department" [options]="deptOptions" placeholder="請選擇所屬部門" />
+    </app-form-field>
+
+    <app-form-field title="權限層級" [width]="50">
+      <mat-radio-group formControlName="permission" class="flex gap-6 items-center h-full">
+        <mat-radio-button value="admin" color="primary">管理員</mat-radio-button>
+        <mat-radio-button value="staff" color="primary">一般員工</mat-radio-button>
+      </mat-radio-group>
+    </app-form-field>
+
+    <app-form-field title="通訊地址" [width]="100">
+      <input type="text" class="k-input" formControlName="address" />
+    </app-form-field>
+
+    <app-form-field title="關聯會員(開窗)" [width]="50">
+      <app-input-popup
+        formControlName="memberName"
+        placeholder="請選擇會員…"
+        [dlgComponent]="memberDialog"
+        displayField="name"
+      />
+    </app-form-field>
+
+    <app-form-field title="測試日期(日期)" [width]="50">
+      <app-input-date formControlName="testDate"></app-input-date>
+    </app-form-field>
+
+    <app-form-field title="通知設定" [width]="100">
+      <div class="flex items-center h-full pb-1">
+        <mat-checkbox color="primary">接收系統郵件</mat-checkbox>
+      </div>
+    </app-form-field>
+  </form>
+
+  <mat-tab-group content [mat-stretch-tabs]="false" class="k-tabgroup">
+    <mat-tab label="聯絡人列表 (ag-Grid 編輯表格測試)">
+      <div class="h-full">
+        <app-edit-grid
+          [formArray]="detailsArray"
+          [colDefs]="colDefs"
+          [mode]="mode()"
+          [createGroup]="createDetailGroup"
+          [openDialog]="openDlg"
+        ></app-edit-grid>
+      </div>
+    </mat-tab>
+  </mat-tab-group>
+</app-layout>
+
+<ng-template #dialogTemplate let-data>
+  <form [formGroup]="dialogForm">
+    <app-edit-dialog
+      [title]="editDlgMode() === 'a' ? '新增聯絡人' : '編輯聯絡人'"
+      [form]="dialogForm"
+      [mode]="editDlgMode()"
+    >
+      <app-form-field title="聯絡人姓名" [width]="50" [titleWidth]="90" [required]="true">
+        <input type="text" formControlName="name" class="k-input" />
+      </app-form-field>
+      <app-form-field title="聯絡人電話" [width]="50" [titleWidth]="90" [required]="true">
+        <app-input-number formControlName="phone"></app-input-number>
+      </app-form-field>
+    </app-edit-dialog>
+  </form>
+</ng-template>

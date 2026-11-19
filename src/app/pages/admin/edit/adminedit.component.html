@@ -1,0 +1,49 @@
+<app-layout>
+  <app-edit-bar
+    top
+    [mode]="mode()"
+    (save)="onSave()"
+    (cancelClick)="onCancel()"
+    (add)="onAdd()"
+    (edit)="onEdit()"
+    (delete)="onDelete()"
+    [showEdit]="!isSubmitting()"
+    [showAdd]="!isSubmitting()"
+    [showStatus]="true"
+    [isActive]="isActive()"
+    [statusDisabled]="isSubmitting()"
+    (statusToggle)="toggleStatus()"
+  ></app-edit-bar>
+
+  <form content [formGroup]="form" class="k-form">
+    <app-form-field title="使用者名稱" [width]="45" [required]="true">
+      <input type="text" class="k-input" maxlength="20" formControlName="name" />
+    </app-form-field>
+
+    <app-form-field title="登入帳號" [width]="45" [required]="true">
+      <input type="text" class="k-input" maxlength="32" formControlName="account" />
+    </app-form-field>
+    <app-form-field title="密碼" [width]="45" [required]="mode() === 'a'">
+      <div class="pwd-container">
+        <input
+          [type]="hidePassword() ? 'password' : 'text'"
+          class="k-input pwd-input"
+          formControlName="pwd"
+          autocomplete="new-password"
+          [placeholder]="mode() === 'm' ? '不修改請留空' : ''"
+        />
+        <button
+          type="button"
+          mat-icon-button
+          class="pwd-toggle"
+          [title]="hidePassword() ? '顯示密碼' : '隱藏密碼'"
+          [attr.aria-label]="hidePassword() ? '顯示密碼' : '隱藏密碼'"
+          [disabled]="mode() === 'b'"
+          (click)="hidePassword.set(!hidePassword())"
+        >
+          <mat-icon>{{ hidePassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
+        </button>
+      </div>
+    </app-form-field>
+  </form>
+</app-layout>

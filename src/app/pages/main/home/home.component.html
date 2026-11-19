@@ -1,0 +1,135 @@
+@let dp = dateParts();
+@let loaded = loadState() === 'ok';
+<div class="home-layout">
+  <!-- 頁首 -->
+  <header class="page-head">
+    <div class="page-title-group">
+      <h1 class="page-title">{{ 'home.schedule_title' | translate }}</h1>
+      <p class="page-subtitle">
+        {{ 'home.date_label' | translate: { y: dp.y, m: dp.m, d: dp.d, w: ('home.weekday_' + dp.wd | translate) } }}
+      </p>
+    </div>
+    <button type="button" mat-stroked-button class="k-barbutton" (click)="openNew()">
+      <mat-icon>add</mat-icon>
+      {{ 'home.add_appointment' | translate }}
+    </button>
+  </header>
+
+  <!-- 手機版週列（< md） -->
+  <section class="week">
+    <div class="week-head">
+      <span class="week-title">{{ 'home.week_label' | translate: weekOfMonth() }}</span>
+      <button type="button" class="month-btn" (click)="calendarOpen.set(true)">
+        <mat-icon>calendar_month</mat-icon>
+        {{ 'home.month_calendar' | translate }}
+      </button>
+    </div>
+    <div class="week-strip">
+      @for (d of week(); track d.key) {
+        <button
+          type="button"
+          class="week-day"
+          [class.is-selected]="d.selected"
+          [attr.aria-pressed]="d.selected"
+          [attr.aria-label]="'home.day_label' | translate: { m: d.month, d: d.day }"
+          (click)="selectDate(d.date)"
+        >
+          <span class="week-day-name">{{ 'home.weekday_' + d.weekday | translate }}</span>
+          <span class="week-day-num">{{ d.day }}</span>
+        </button>
+      }
+    </div>
+  </section>
+
+  <div class="home-body">
+    <!-- 左欄 -->
+    <aside class="left-section">
+      <section class="summary-card">
+        <div class="summary-head">
+          <p class="summary-title">{{ 'home.summary_title' | translate }}</p>
+          <p class="summary-count">
+            {{ loaded ? total() : '—' }}
+            <span class="summary-unit">{{ 'home.summary_unit' | translate }}</span>
+          </p>
+        </div>
+        <div class="summary-stats">
+          @for (s of statusCounts(); track s.status) {
+            <div class="summary-stat">
+              <span class="summary-stat-label">{{ s.labelKey | translate }}</span>
+              <span class="summary-stat-num">{{ loaded ? s.count : '—' }}</span>
+            </div>
+          }
+        </div>
+      </section>
+
+      <section class="calendar-card">
+        <h2 class="card-title">{{ 'home.calendar_title' | translate }}</h2>
+        <div class="datepicker-wrap">
+          <ng-container [ngTemplateOutlet]="datePicker" />
+        </div>
+      </section>
+    </aside>
+
+    <!-- 右欄：預約列表 -->
+    <section class="right-section">
+      <div class="list-head">
+        <h2 class="list-title">{{ 'home.list_title' | translate }}</h2>
+        @if (loaded) {
+          <span class="list-count">{{ 'home.list_count' | translate: { count: listCount() } }}</span>
+        }
+      </div>
+
+      <div class="schedule-list">
+        @if (loadState() === 'loading') {
+          <p class="empty">{{ 'home.loading' | translate }}</p>
+        } @else if (loadState() === 'error') {
+          <p class="empty">{{ 'home.load_error' | translate }}</p>
+        } @else {
+          @for (row of rows(); track row.pk ?? $index) {
+            <button type="button" class="schedule-row group" (click)="openAppointment(row)">
+              <span class="time-box">{{ row.time }}</span>
+              <span class="row-info">
+                <span class="row-name">
+                  <span class="pet-name">{{ row.petName }}</span>
+                  <span class="pet-breed">{{ row.breed }}</span>
+                </span>
+                @if (row.service) {
+                  <span class="service-name">{{ row.service }}</span>
+                }
+              </span>
+              <span class="row-status">
+                <p-tag [value]="row.statusKey | translate" [severity]="row.severity" [rounded]="true" />
+              </span>
+            </button>
+          } @empty {
+            <p class="empty">{{ 'home.empty' | translate }}</p>
+          }
+        }
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- 手機版：月曆從底部滑出 -->
+<p-drawer
+  [visible]="calendarOpen()"
+  (visibleChange)="calendarOpen.set($event)"
+  position="bottom"
+  [header]="'home.select_date' | translate"
+  [style]="{ height: 'auto' }"
+>
+  <div class="datepicker-wrap">
+    <ng-container [ngTemplateOutlet]="datePicker" />
+  </div>
+</p-drawer>
+
+<!-- 桌機卡片與手機 drawer 共用的日期選擇器 -->
+<ng-template #datePicker>
+  <p-datepicker
+    [inline]="true"
+    [ngModel]="selectedDate()"
+    (ngModelChange)="selectDate($event)"
+    [style]="{ width: '100%' }"
+    [panelStyle]="{ display: 'flex', 'flex-direction': 'column', width: '100%' }"
+  />
+</ng-template>

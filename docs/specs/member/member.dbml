@@ -1,0 +1,37 @@
+// member 模組資料結構（本模組定案版本）
+
+Table member {
+  pk varchar(36) [pk, default: `uuid_generate_v7()`]
+  memberid varchar(16) [not null, unique, note: '會員編號，IdNumSvc 自動編號 M+5碼']
+  name varchar(20) [not null, note: '會員姓名']
+  mobilephone varchar(10) [not null, note: '行動電話']
+  phone varchar(10) [note: '市話']
+  identityno varchar(10) [note: '身分證字號']
+  address varchar(300) [note: '地址。到府預約預設帶入']
+  birthday date [note: '生日']
+  rmk varchar(200) [note: '備註']
+  status varchar(20) [not null, default: 'ACTIVE', note: '啟用=ACTIVE、停用=INACTIVE，只允許這兩個值']
+  ver integer [not null, default: 0]
+  createtime timestamp(6) [not null, default: `now()`]
+  updatetime timestamp(6)
+
+  Note: '''
+    會員資料。停用取代刪除；停用會員名下的寵物不限制新增預約。
+    查詢頁全部顯示（多一欄狀態文字區分）；開窗選取只列啟用的
+  '''
+}
+
+Table member_emr {
+  pk varchar(36) [pk, default: `uuid_generate_v7()`]
+  memberuid varchar(36) [not null, note: '所屬會員', ref: > member.pk]
+  name varchar(20) [not null, note: '緊急聯絡人姓名']
+  mobilephone varchar(10) [not null, note: '緊急聯絡人手機']
+  createtime timestamp(6) [not null, default: `now()`]
+  updatetime timestamp(6)
+
+  indexes {
+    (memberuid)
+  }
+
+  Note: '緊急聯絡人。無 status——子表隨主表一起存檔，移除即刪該列'
+}

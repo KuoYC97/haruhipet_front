@@ -1,0 +1,64 @@
+<app-layout>
+  <app-edit-bar
+    top
+    [mode]="mode()"
+    [showDelete]="false"
+    [showEdit]="!isSubmitting()"
+    [showAdd]="!isSubmitting()"
+    [showStatus]="true"
+    [isActive]="isActive()"
+    [statusDisabled]="isSubmitting()"
+    (save)="onSave()"
+    (cancelClick)="onCancel()"
+    (add)="onAdd()"
+    (edit)="onEdit()"
+    (statusToggle)="toggleStatus()"
+  ></app-edit-bar>
+
+  <form content [formGroup]="form" class="k-form">
+    <app-form-field title="類別代碼" [width]="45" [required]="true">
+      <input type="text" class="k-input" maxlength="16" formControlName="codeId" />
+    </app-form-field>
+
+    <app-form-field title="類別名稱" [width]="45" [required]="true">
+      <input type="text" class="k-input" maxlength="24" formControlName="name" />
+    </app-form-field>
+  </form>
+
+  <mat-tab-group content [mat-stretch-tabs]="false" class="k-tabgroup">
+    <mat-tab label="代碼明細">
+      <div class="h-full">
+        <app-edit-grid
+          [formArray]="items"
+          [colDefs]="colDefs"
+          [mode]="mode()"
+          [createGroup]="createItemGroup"
+          [openDialog]="openDlg"
+        ></app-edit-grid>
+      </div>
+    </mat-tab>
+  </mat-tab-group>
+</app-layout>
+
+<ng-template #dialogTemplate let-data>
+  <form [formGroup]="dialogForm">
+    <app-edit-dialog
+      [title]="editDlgMode() === 'a' ? '新增代碼' : '編輯代碼'"
+      [form]="dialogForm"
+      [mode]="editDlgMode()"
+    >
+      <app-form-field title="代碼" [width]="50" [titleWidth]="90" [required]="true">
+        <input type="text" formControlName="codeItemId" maxlength="16" class="k-input" />
+      </app-form-field>
+      <app-form-field title="名稱" [width]="50" [titleWidth]="90" [required]="true">
+        <input type="text" formControlName="name" maxlength="24" class="k-input" />
+      </app-form-field>
+      <app-form-field title="排序" [width]="50" [titleWidth]="90">
+        <app-input-number mode="num" [isNumber]="true" formControlName="seq"></app-input-number>
+      </app-form-field>
+      <app-form-field title="狀態" [width]="50" [titleWidth]="90" [required]="true">
+        <app-input-radio [options]="statusOptions" [itemWidth]="50" formControlName="status"></app-input-radio>
+      </app-form-field>
+    </app-edit-dialog>
+  </form>
+</ng-template>

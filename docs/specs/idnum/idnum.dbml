@@ -1,0 +1,16 @@
+// idnum 模組資料結構（本模組定案版本）
+// 不做維護頁面，種子資料由後端建表時寫入
+
+Table idnum {
+  pk varchar(36) [pk, default: `uuid_generate_v7()`]
+  type varchar(4) [not null, unique, note: '編號類別(P=毛孩、M=會員、B=基本服務、E=加價服務、A=預約、S=服務訂單)，各模組 Svc 以此值取號']
+  curnum integer [not null, default: 0, note: '目前流水號，取號時先加 1 再回傳']
+  createtime timestamp(6) [not null, default: `now()`]
+  updatetime timestamp(6)
+
+  Note: '''
+    流水號計數，每個 type 一列。
+    取號須在同一交易內以悲觀鎖鎖定該列（SELECT ... FOR UPDATE）再遞增，避免併發產生重複編號；因此不設 ver。
+    編號格式由各模組自行組成：type + 5 碼補零（例：P00001）。
+  '''
+}

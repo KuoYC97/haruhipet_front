@@ -1,0 +1,126 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  width: 100%;
+}
+
+.dlg-header {
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background-color: #e5e7eb;
+  padding: 6px 8px 6px 24px;
+  flex-shrink: 0;
+
+  .dlg-title {
+    font-size: 18px;
+    font-weight: 600;
+    color: #323e51;
+    letter-spacing: 0.5px;
+  }
+}
+
+/* :host 前綴提高權重，蓋過 Material 按鈕與對話框的預設樣式（取代 !important） */
+:host .dlg-search {
+  display: flex;
+  align-items: center;
+  height: 32px;
+  gap: 4px;
+  padding: 4px 8px;
+  flex-shrink: 0;
+  box-sizing: content-box;
+
+  .search-input-wrap {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    height: 100%;
+    border: 1px solid #97a3b6;
+    border-radius: 4px;
+    padding: 0 8px;
+    background: #ffffff;
+    transition:
+      border-color 0.2s,
+      box-shadow 0.2s;
+    box-sizing: border-box;
+
+    &:focus-within {
+      border-color: var(--k-input-focus-color);
+      box-shadow: 0 0 0 3px var(--k-input-focus-shadow);
+      background: #fff;
+    }
+
+    input {
+      flex: 1;
+      border: none;
+      outline: none;
+      background: transparent;
+      padding: 0 6px;
+      font-size: 14px;
+      color: #1e293b;
+      height: 100%;
+    }
+
+    .clear-btn {
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      line-height: 28px;
+
+      mat-icon {
+        font-size: 16px;
+        height: 16px;
+        width: 16px;
+      }
+    }
+
+    .search-icon {
+      color: #97a3b6;
+      font-size: 18px;
+      height: 18px;
+      width: 18px;
+      flex-shrink: 0;
+    }
+  }
+
+  .search-btn {
+    flex-shrink: 0;
+    height: 32px;
+    color: #0369a1;
+    background-color: #ffffff;
+    border: 1px solid #97a3b6;
+    border-radius: 12px;
+    gap: 4px;
+    font-size: 14px;
+    box-sizing: border-box;
+  }
+}
+
+:host .dlg-content {
+  flex: 1;
+  min-height: 0;
+  padding: 0 8px;
+  max-height: unset;
+
+  app-query-grid {
+    display: block;
+    height: 100%;
+  }
+}
+
+:host .dlg-actions {
+  padding: 8px 8px 12px;
+  flex-shrink: 0;
+  gap: 8px;
+  min-height: 44px;
+
+  button {
+    border-radius: 12px;
+    height: 32px;
+    min-width: 80px;
+    margin: 0;
+  }
+}

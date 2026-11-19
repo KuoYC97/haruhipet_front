@@ -1,0 +1,57 @@
+<app-layout>
+  <app-edit-bar
+    top
+    [mode]="mode()"
+    [showDelete]="false"
+    [showEdit]="!isSubmitting()"
+    [showAdd]="!isSubmitting()"
+    [showStatus]="true"
+    [isActive]="isActive()"
+    [statusDisabled]="isSubmitting()"
+    (save)="onSave()"
+    (cancelClick)="onCancel()"
+    (add)="onAdd()"
+    (edit)="onEdit()"
+    (statusToggle)="toggleStatus()"
+  ></app-edit-bar>
+
+  <form content [formGroup]="form" class="k-form">
+    <app-form-field title="距離下限(km)" [width]="45" [required]="true">
+      <app-input-number
+        mode="num"
+        [isDecimal]="true"
+        [decimalPlaces]="1"
+        [isNumber]="true"
+        [min]="0"
+        [max]="9999.9"
+        formControlName="kmMin"
+      ></app-input-number>
+    </app-form-field>
+
+    <app-form-field title="距離上限(km)" [width]="45" [required]="true">
+      <app-input-number
+        mode="num"
+        [isDecimal]="true"
+        [decimalPlaces]="1"
+        [isNumber]="true"
+        [min]="0"
+        [max]="9999.9"
+        formControlName="kmMax"
+      ></app-input-number>
+    </app-form-field>
+
+    <app-form-field title="單趟費用" [width]="45" [required]="true">
+      <app-input-number
+        mode="amt"
+        [isDecimal]="true"
+        [decimalPlaces]="2"
+        [isNumber]="true"
+        formControlName="fee"
+      ></app-input-number>
+    </app-form-field>
+
+    @if (form.hasError('kmRange')) {
+      <p class="w-full text-sm text-red-600">距離下限不可大於上限</p>
+    }
+  </form>
+</app-layout>

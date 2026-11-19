@@ -1,0 +1,66 @@
+import { TestBed } from '@angular/core/testing';
+import { ActivatedRoute, Router } from '@angular/router';
+import { of } from 'rxjs';
+import { AllCommunityModule, ModuleRegistry } from 'ag-grid-community';
+import { NoopAnimationsModule } from '@angular/platform-browser/animations';
+import { TranslateModule } from '@ngx-translate/core';
+import { ApolloTestingController, ApolloTestingModule } from 'apollo-angular/testing';
+import { AppointmentQueryComponent } from './appointmentquery.component';
+import { TabService } from '../../../core/services/tab/tab.service';
+import { APPOINTMENTS_QUERY } from '../../../models/appointment.graphql';
+import { todayString } from '../../../shared/utils/date';
+
+ModuleRegistry.registerModules([AllCommunityModule]);
+
+describe('AppointmentQueryComponent', () => {
+  let apollo: ApolloTestingController;
+
+  function setup() {
+    TestBed.configureTestingModule({
+      imports: [AppointmentQueryComponent, NoopAnimationsModule, TranslateModule.forRoot(), ApolloTestingModule],
+      providers: [
+        { provide: TabService, useValue: { openedTabs: jest.fn().mockReturnValue([]), addTab: jest.fn() } },
+        { provide: Router, useValue: { url: '/appointment/query', navigate: jest.fn() } },
+        { provide: ActivatedRoute, useValue: { params: of({}), queryParams: of({}) } },
+      ],
+    });
+    apollo = TestBed.inject(ApolloTestingController);
+    const fixture = TestBed.createComponent(AppointmentQueryComponent);
+    fixture.detectChanges();
+    return fixture;
+  }
+
+  /** 以目前表格的取資料函式要第 1 段資料（依預約時間排序），回傳送出的 GraphQL 變數 */
+  function variablesOfFirstPage(component: AppointmentQueryComponent) {
+    component
+      .pageFetcher()?.({ page: 0, size: 100, sort: { colId: 'apptTime', direction: 'asc' } })
+      .subscribe();
+    const op = apollo.expectOne(APPOINTMENTS_QUERY);
+    op.flush({ data: { appointments: { __typename: 'AppointmentPage', total: 0, items: [] } } });
+    return op.operation.variables;
+  }
+
+  afterEach(() => apollo.verify());
+
+  it('預設以今天查詢預約，依預約時間排序', () => {
+    const fixture = setup();
+    expect(variablesOfFirstPage(fixture.componentInstance)).toEqual({
+      filters: [{ field: 'apptDate', op: 'EQ', value: todayString() }],
+      page: 0,
+      size: 100,
+      sort: { field: 'apptTime', direction: 'ASC' },
+    });
+  });
+
+  it('變更日期篩選後，以所選日期重新查詢', () => {
+    const fixture = setup();
+    const input = fixture.nativeElement.querySelector('input[type="date"]') as HTMLInputElement;
+    input.value = '2026-11-06';
+    input.dispatchEvent(new Event('change'));
+
+    expect(fixture.componentInstance.apptDate()).toBe('2026-11-06');
+    expect(variablesOfFirstPage(fixture.componentInstance)).toMatchObject({
+      filters: [{ field: 'apptDate', op: 'EQ', value: '2026-11-06' }],
+    });
+  });
+});

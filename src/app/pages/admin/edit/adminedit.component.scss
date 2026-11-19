@@ -1,0 +1,15 @@
+.pwd-container {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 4px;
+}
+
+.pwd-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.pwd-toggle mat-icon {
+  color: var(--k-color-icon);
+}

@@ -1,0 +1,226 @@
+<app-layout>
+  <app-edit-bar
+    top
+    [mode]="mode()"
+    [showDelete]="false"
+    [showStatus]="false"
+    [showEdit]="!isSubmitting()"
+    [showAdd]="!isSubmitting()"
+    (save)="onSave()"
+    (cancelClick)="onCancel()"
+    (add)="onAdd()"
+    (edit)="onEdit()"
+  >
+    @if (mode() === 'b' && isOpen()) {
+      @if (!isNotified()) {
+        <button type="button" mat-stroked-button class="k-barbutton" [disabled]="isSubmitting()" (click)="notify()">
+          <mat-icon>notifications</mat-icon>
+          通知取件
+        </button>
+      }
+      <button type="button" mat-stroked-button class="k-barbutton" [disabled]="isSubmitting()" (click)="checkout()">
+        <mat-icon>point_of_sale</mat-icon>
+        結帳
+      </button>
+      <button type="button" mat-stroked-button class="k-barbutton" [disabled]="isSubmitting()" (click)="cancelOrder()">
+        <mat-icon>cancel</mat-icon>
+        取消訂單
+      </button>
+    }
+  </app-edit-bar>
+
+  <form content [formGroup]="form" class="k-form">
+    <app-form-field title="訂單編號" [width]="45">
+      <input type="text" class="k-input" formControlName="svcorderId" readonly title="由系統自動編號" />
+    </app-form-field>
+    <app-form-field title="狀態" [width]="45">
+      <input type="text" class="k-input" [value]="statusLabel()" readonly />
+    </app-form-field>
+
+    <app-form-field title="來源預約" [width]="45">
+      <input type="text" class="k-input" [value]="appointmentLabel()" readonly />
+    </app-form-field>
+    <app-form-field title="服務日期" [width]="45">
+      <input type="text" class="k-input" formControlName="orderDate" readonly />
+    </app-form-field>
+
+    <app-form-field title="毛孩" [width]="45" [required]="true">
+      <div class="flex w-full gap-1">
+        <app-input-popup
+          class="min-w-0 flex-1"
+          placeholder="請選擇毛孩"
+          [dlgComponent]="petDialog"
+          dlgTitle="毛孩查詢"
+          displayField="name"
+          formControlName="pet"
+        ></app-input-popup>
+        @if (canChangePet()) {
+          <button
+            type="button"
+            mat-icon-button
+            title="快速建檔"
+            aria-label="快速建檔"
+            class="shrink-0"
+            (click)="openQuickCreate()"
+          >
+            <mat-icon>person_add</mat-icon>
+          </button>
+        }
+      </div>
+    </app-form-field>
+    <app-form-field title="飼主" [width]="45">
+      <input type="text" class="k-input" [value]="memberName()" readonly />
+    </app-form-field>
+
+    <app-form-field title="新客" [width]="45" [required]="true">
+      <app-input-radio [options]="isNewOptions" [itemWidth]="50" formControlName="isNew"></app-input-radio>
+    </app-form-field>
+    <app-form-field title="通知取件時間" [width]="45">
+      <input type="text" class="k-input" [value]="notifyTimeLabel()" readonly />
+    </app-form-field>
+
+    <app-form-field title="明細合計" [width]="45">
+      <input type="text" class="k-input text-right" [value]="amounts().itemTotal | amount" readonly />
+    </app-form-field>
+    <app-form-field title="折扣" [width]="45">
+      <app-input-number
+        mode="amt"
+        [isDecimal]="true"
+        [isNumber]="true"
+        [min]="0"
+        formControlName="discount"
+      ></app-input-number>
+    </app-form-field>
+
+    <app-form-field title="應收總額" [width]="45">
+      <input type="text" class="k-input text-right" [value]="amounts().totalAmount | amount" readonly />
+    </app-form-field>
+    <app-form-field title="付款方式" [width]="45">
+      <input type="text" class="k-input" [value]="payMethodLabel()" readonly />
+    </app-form-field>
+
+    <app-form-field title="備註" [width]="90" [isFixedHeight]="false">
+      <app-input-textarea [rows]="5" [maxLength]="200" formControlName="rmk"></app-input-textarea>
+    </app-form-field>
+  </form>
+
+  <mat-tab-group content [mat-stretch-tabs]="false" class="k-tabgroup">
+    <mat-tab label="服務明細">
+      <div class="h-full">
+        <app-edit-grid
+          [formArray]="items"
+          [colDefs]="itemColDefs"
+          [mode]="itemMode()"
+          [createGroup]="createItemGroup"
+          [openDialog]="openItemDlg"
+        ></app-edit-grid>
+      </div>
+    </mat-tab>
+    <mat-tab label="造型">
+      <div class="flex h-full flex-wrap bg-white p-2">
+        @if (!pet()) {
+          <p class="w-full p-4 text-center text-slate-500">請先選擇毛孩</p>
+        } @else {
+          <form [formGroup]="styleForm" class="contents">
+            @for (section of styleSections(); track section.key) {
+              <app-form-field [title]="section.style.name" [width]="100" [isFixedHeight]="false">
+                @if (section.style.isMulti === 'Y') {
+                  <app-input-checkbox
+                    [options]="styleOptions(section)"
+                    [ariaLabel]="section.style.name"
+                    [formControlName]="section.key"
+                  ></app-input-checkbox>
+                } @else {
+                  <app-input-radio
+                    [options]="styleOptions(section)"
+                    [clearable]="true"
+                    [formControlName]="section.key"
+                  ></app-input-radio>
+                }
+              </app-form-field>
+            } @empty {
+              <p class="w-full p-4 text-center text-slate-500">此毛孩的種類尚未設定造型部位</p>
+            }
+          </form>
+        }
+      </div>
+    </mat-tab>
+  </mat-tab-group>
+</app-layout>
+
+<ng-template #dialogTemplate>
+  <form [formGroup]="dialogForm">
+    <app-edit-dialog
+      [title]="editDlgMode() === 'a' ? '新增服務明細' : '編輯服務明細'"
+      [form]="dialogForm"
+      [mode]="editDlgMode()"
+    >
+      <app-form-field title="類型" [width]="100" [titleWidth]="90" [required]="true">
+        @if (editDlgMode() === 'a') {
+          <app-input-radio [options]="itemTypeOptions" [itemWidth]="33" formControlName="itemType"></app-input-radio>
+        } @else {
+          <input type="text" class="k-input" [value]="itemTypeLabel(dialogItemType())" readonly />
+        }
+      </app-form-field>
+      @if (dialogItemType() === 'BASIC') {
+        <app-form-field title="基本服務" [width]="100" [titleWidth]="90" [required]="true">
+          <app-input-popup
+            placeholder="請選擇基本服務"
+            [dlgComponent]="basicsvcDialog"
+            [dlgData]="{ speciesUid: pet()?.speciesUid }"
+            dlgTitle="基本服務查詢"
+            displayField="name"
+            formControlName="basicsvc"
+          ></app-input-popup>
+        </app-form-field>
+      }
+      @if (dialogItemType() === 'EXTRA') {
+        <app-form-field title="加價服務" [width]="100" [titleWidth]="90" [required]="true">
+          <app-input-popup
+            placeholder="請選擇加價服務"
+            [dlgComponent]="extrasvcDialog"
+            [dlgData]="{ speciesUid: pet()?.speciesUid }"
+            dlgTitle="加價服務查詢"
+            displayField="name"
+            formControlName="extrasvc"
+          ></app-input-popup>
+        </app-form-field>
+      }
+      <app-form-field title="名稱" [width]="100" [titleWidth]="90" [required]="dialogItemType() === 'ADHOC'">
+        <input
+          type="text"
+          class="k-input"
+          maxlength="100"
+          formControlName="svcName"
+          [readonly]="dialogItemType() !== 'ADHOC'"
+        />
+      </app-form-field>
+      <app-form-field title="單價" [width]="50" [titleWidth]="90">
+        <app-input-number
+          mode="amt"
+          [isDecimal]="true"
+          [isNumber]="true"
+          [min]="0"
+          formControlName="price"
+        ></app-input-number>
+      </app-form-field>
+      <app-form-field title="數量" [width]="50" [titleWidth]="90" [required]="true">
+        @if (dialogItemType() === 'HOMEVISIT') {
+          <input type="text" class="k-input" value="2（來回）" readonly />
+        } @else {
+          <app-input-number
+            class="min-w-0 flex-1"
+            mode="num"
+            [isNumber]="true"
+            [isDecimal]="true"
+            [decimalPlaces]="1"
+            formControlName="qty"
+          ></app-input-number>
+          @if (dialogUnitLabel()) {
+            <span class="ml-2 shrink-0 self-center whitespace-nowrap">{{ dialogUnitLabel() }}</span>
+          }
+        }
+      </app-form-field>
+    </app-edit-dialog>
+  </form>
+</ng-template>

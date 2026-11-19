@@ -1,0 +1,72 @@
+{
+  "common": {
+    "menu": "選\n單",
+    "add": "新增",
+    "date": "日期",
+    "edit": "編輯",
+    "delete": "刪除",
+    "save": "儲存",
+    "cancel": "取消",
+    "confirm": "確認",
+    "close": "關閉",
+    "search": "查詢",
+    "insert": "插入",
+    "confirm_delete": "確定要刪除嗎？",
+    "confirm_cancel": "確定要取消嗎？",
+    "show_inactive": "顯示停用"
+  },
+
+  "edit-grid": {
+    "confirm_delete": "確定要刪除此筆明細資料嗎？",
+    "please_select_row": "請先選擇一行資料"
+  },
+
+  "admin": {
+    "title": "使用者管理"
+  },
+
+  "member": {
+    "title": "會員管理"
+  },
+
+  "test": {
+    "title": "測試"
+  },
+
+  "user-menu": {
+    "user": "登入者",
+    "login_time": "登入時間",
+    "logout": "登出系統",
+    "logout_success": "已登出"
+  },
+
+  "home": {
+    "calendar_title": "預約日期",
+    "summary_title": "預約總數",
+    "summary_unit": "位毛孩",
+    "schedule_title": "美容排程",
+    "date_label": "{{y}} 年 {{m}} 月 {{d}} 日（{{w}}）",
+    "day_label": "{{m}} 月 {{d}} 日",
+    "week_label": "{{m}} 月 第 {{w}} 週",
+    "weekday_0": "日",
+    "weekday_1": "一",
+    "weekday_2": "二",
+    "weekday_3": "三",
+    "weekday_4": "四",
+    "weekday_5": "五",
+    "weekday_6": "六",
+    "add_appointment": "新增預約",
+    "month_calendar": "月曆",
+    "select_date": "選擇日期",
+    "list_title": "預約列表",
+    "list_count": "共 {{count}} 筆",
+    "empty": "這天沒有預約",
+    "loading": "載入中…",
+    "load_error": "預約載入失敗",
+    "appointment_tab": "預約管理",
+    "status_booked": "已預約",
+    "status_arrived": "已到店",
+    "status_no_show": "未到",
+    "status_cancelled": "取消"
+  }
+}

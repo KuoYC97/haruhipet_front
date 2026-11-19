@@ -1,0 +1,18 @@
+# git 以 $1 傳入訊息檔路徑；先去掉 # 開頭的註解行。
+msg=$(grep -v '^#' "$1")
+first_line=$(printf '%s\n' "$msg" | head -n 1)
+
+# merge、revert 是 git 自動產生的訊息，不檢查。
+case "$first_line" in Merge\ * | Revert\ *) exit 0 ;; esac
+
+# 第一行須為「type: 說明」，type 清單與 /conventional-commits skill 一致。
+if ! printf '%s' "$first_line" | grep -Eq '^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert): .+'; then
+  echo "commit 訊息格式錯誤：需為「type: 說明內容」，type 限 feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert" >&2
+  exit 1
+fi
+
+# 禁止 AI 署名。
+if printf '%s\n' "$msg" | grep -Eiq 'co-authored-by:|generated with.*claude'; then
+  echo "commit 訊息含 AI 署名（Co-Authored-By / Generated with Claude），請移除" >&2
+  exit 1
+fi

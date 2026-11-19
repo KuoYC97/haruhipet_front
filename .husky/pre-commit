@@ -1,0 +1,2 @@
+# tsc、ng test --only-changed 是整個專案層級的檢查，--hide-unstaged 讓它們只看這次要 commit 的內容。
+npx lint-staged --hide-unstaged

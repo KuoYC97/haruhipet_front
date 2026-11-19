@@ -1,0 +1,122 @@
+<app-layout>
+  <app-edit-bar
+    top
+    [mode]="mode()"
+    [showDelete]="false"
+    [showEdit]="!isSubmitting()"
+    [showAdd]="!isSubmitting()"
+    [showStatus]="true"
+    [isActive]="isActive()"
+    [statusDisabled]="isSubmitting()"
+    (save)="onSave()"
+    (cancelClick)="onCancel()"
+    (add)="onAdd()"
+    (edit)="onEdit()"
+    (statusToggle)="toggleStatus()"
+  />
+
+  <form content [formGroup]="form" class="k-form">
+    <app-form-field title="毛孩名稱" [width]="45" [required]="true">
+      <input type="text" class="k-input" maxlength="48" formControlName="name" />
+    </app-form-field>
+
+    <app-form-field title="性別" [width]="45" [required]="true">
+      <app-input-radio [options]="sexOptions" formControlName="sex"></app-input-radio>
+    </app-form-field>
+
+    <app-form-field title="毛孩編號" [width]="45">
+      <input type="text" class="k-input" formControlName="petId" readonly title="由系統自動編號，無法手動修改" />
+    </app-form-field>
+    <app-form-field [width]="45"></app-form-field>
+
+    <app-form-field title="飼主" [width]="45" [required]="true">
+      <app-input-popup
+        formControlName="member"
+        [dlgComponent]="memberDialog"
+        dlgTitle="會員查詢"
+        displayField="name"
+      ></app-input-popup>
+    </app-form-field>
+    <app-form-field [width]="45"></app-form-field>
+
+    <app-form-field title="生日" [width]="45">
+      <app-input-date formControlName="birthday" [max]="today"></app-input-date>
+    </app-form-field>
+
+    <app-form-field title="年紀" [width]="45">
+      <input type="text" class="k-input" readonly [value]="ageText()" />
+    </app-form-field>
+
+    <app-form-field title="物種" [width]="45" [required]="true">
+      @if (mode() === 'a') {
+        <app-input-select formControlName="speciesUid" [options]="speciesOptions()" [isShowClear]="false" />
+      } @else {
+        <input type="text" class="k-input" readonly [value]="speciesName()" title="物種建立後無法修改" />
+      }
+    </app-form-field>
+
+    <app-form-field title="品種" [width]="45">
+      <app-input-select formControlName="varietyUid" [options]="varietyOptions()" />
+    </app-form-field>
+
+    <app-form-field title="體重(kg)" [width]="45">
+      <app-input-number
+        formControlName="kilogram"
+        [isNumber]="true"
+        [isDecimal]="true"
+        [decimalPlaces]="1"
+        [min]="0"
+        [max]="999.9"
+      ></app-input-number>
+    </app-form-field>
+
+    @if (showSize()) {
+      <app-form-field title="體型" [width]="45">
+        <input type="text" class="k-input" readonly [value]="sizeName()" title="由體重自動判定" />
+      </app-form-field>
+    } @else {
+      <app-form-field [width]="45"></app-form-field>
+    }
+
+    <app-form-field title="是否植入晶片" [width]="45" [required]="true">
+      <app-input-radio [options]="yesNoOptions" formControlName="isWafer"></app-input-radio>
+    </app-form-field>
+
+    @if (showMicrochipno()) {
+      <app-form-field title="晶片號碼" [width]="45">
+        <input type="text" class="k-input" maxlength="15" formControlName="microchipNo" />
+      </app-form-field>
+    } @else {
+      <app-form-field [width]="45"></app-form-field>
+    }
+
+    <app-form-field title="是否單獨留置" [width]="45" [required]="true">
+      <app-input-radio [options]="yesNoOptions" formControlName="isAlone"></app-input-radio>
+    </app-form-field>
+
+    <app-form-field title="是否結紮" [width]="45" [required]="true">
+      <app-input-radio [options]="yesNoOptions" formControlName="isNeutered"></app-input-radio>
+    </app-form-field>
+
+    <app-form-field title="毛質" [width]="45">
+      <app-input-select formControlName="coattypeUid" [options]="coatOptions()" />
+    </app-form-field>
+
+    <app-form-field title="備註" [width]="90" [isFixedHeight]="false">
+      <app-input-textarea [rows]="8" [maxLength]="200" formControlName="rmk"></app-input-textarea>
+    </app-form-field>
+  </form>
+
+  <mat-tab-group content [mat-stretch-tabs]="false" class="k-tabgroup">
+    <mat-tab label="美容紀錄">
+      <div class="h-80">
+        <app-query-grid
+          [embedded]="true"
+          [pageFetcher]="orderFetcher()"
+          [colDefs]="orderColDefs"
+          (rowDoubleClicked)="openOrder($event)"
+        ></app-query-grid>
+      </div>
+    </mat-tab>
+  </mat-tab-group>
+</app-layout>

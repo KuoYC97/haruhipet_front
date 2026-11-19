@@ -1,0 +1,307 @@
+{
+  "schemaVersion": 2,
+  "title": "Design System: HaruhiPet ERP",
+  "extensions": {
+    "colorMeta": {
+      "counter-teal-deep": {
+        "role": "primary",
+        "displayName": "Counter Teal Deep",
+        "tonalRamp": [
+          "#083344",
+          "#164e63",
+          "#155e75",
+          "#0e7490",
+          "#0891b2",
+          "#22d3ee",
+          "#a5f3fc",
+          "#ecfeff"
+        ]
+      },
+      "counter-teal-mid": {
+        "role": "primary",
+        "displayName": "Counter Teal Mid",
+        "tonalRamp": [
+          "#083344",
+          "#164e63",
+          "#155e75",
+          "#007595",
+          "#0891b2",
+          "#22d3ee",
+          "#a5f3fc",
+          "#ecfeff"
+        ]
+      },
+      "counter-teal": {
+        "role": "primary",
+        "displayName": "Counter Teal",
+        "tonalRamp": [
+          "#083344",
+          "#164e63",
+          "#155e75",
+          "#0e7490",
+          "#0891b2",
+          "#22d3ee",
+          "#a5f3fc",
+          "#ecfeff"
+        ]
+      },
+      "harbor-blue": {
+        "role": "primary",
+        "displayName": "Harbor Blue",
+        "tonalRamp": [
+          "#082f49",
+          "#0c4a6e",
+          "#075985",
+          "#0369a1",
+          "#0284c7",
+          "#38bdf8",
+          "#bae6fd",
+          "#f0f9ff"
+        ]
+      },
+      "harbor-blue-deep": {
+        "role": "primary",
+        "displayName": "Harbor Blue Deep",
+        "tonalRamp": [
+          "#082f49",
+          "#0c4a6e",
+          "#075985",
+          "#0369a1",
+          "#0284c7",
+          "#38bdf8",
+          "#bae6fd",
+          "#f0f9ff"
+        ]
+      },
+      "focus-ring": {
+        "role": "primary",
+        "displayName": "Focus Ring"
+      },
+      "selection-wash": {
+        "role": "primary",
+        "displayName": "Selection Wash"
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink"
+      },
+      "ink-label": {
+        "role": "neutral",
+        "displayName": "Ink Label"
+      },
+      "ink-field": {
+        "role": "neutral",
+        "displayName": "Ink Field"
+      },
+      "ink-muted": {
+        "role": "neutral",
+        "displayName": "Ink Muted"
+      },
+      "slate-line": {
+        "role": "neutral",
+        "displayName": "Slate Line",
+        "tonalRamp": [
+          "#0f172a",
+          "#1e293b",
+          "#334155",
+          "#64748b",
+          "#97a3b6",
+          "#cbd5e1",
+          "#e2e8f0",
+          "#f8fafc"
+        ]
+      },
+      "slate-mist": {
+        "role": "neutral",
+        "displayName": "Slate Mist"
+      },
+      "slate-rule": {
+        "role": "neutral",
+        "displayName": "Slate Rule"
+      },
+      "slate-divider": {
+        "role": "neutral",
+        "displayName": "Slate Divider"
+      },
+      "field-disabled": {
+        "role": "neutral",
+        "displayName": "Field Disabled"
+      },
+      "canvas": {
+        "role": "neutral",
+        "displayName": "Canvas"
+      },
+      "page": {
+        "role": "neutral",
+        "displayName": "Page"
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Surface"
+      },
+      "danger": {
+        "role": "error",
+        "displayName": "Danger"
+      },
+      "danger-wash": {
+        "role": "error",
+        "displayName": "Danger Wash"
+      }
+    },
+    "typographyMeta": {
+      "brand": {
+        "displayName": "Brand",
+        "purpose": "頁首 HaruHi Pet 字樣。"
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "頁面標題，目前只有首頁「美容排程」。"
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "區塊標題：首頁卡片、彈窗、側欄標題。"
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "側欄選單項目、確認框內文。"
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "表單標題、表格內容、按鈕、分頁籤。"
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "欄位錯誤訊息、使用者選單欄位名稱、手機週列星期。"
+      }
+    },
+    "shadows": [
+      {
+        "name": "panel-hairline",
+        "value": "0 1px 2px 0 rgb(0 0 0 / 0.05)",
+        "purpose": "表單面板。"
+      },
+      {
+        "name": "overlay",
+        "value": "0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -2px rgba(0,0,0,0.05)",
+        "purpose": "日期選擇面板。"
+      },
+      {
+        "name": "drawer",
+        "value": "0 25px 50px -12px rgb(0 0 0 / 0.25)",
+        "purpose": "展開的側欄。"
+      }
+    ],
+    "motion": [
+      {
+        "name": "state-change",
+        "value": "200ms ease",
+        "purpose": "hover、側欄展開、箭頭旋轉、輸入框 focus。"
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "md",
+        "value": "768px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Toolbar Button",
+      "kind": "button",
+      "refersTo": "button-bar",
+      "description": "全系統唯一的動作按鈕，放在工具列。",
+      "html": "<button class=\"ds-barbutton\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z\"/></svg>新增</button>",
+      "css": ".ds-barbutton { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 110px; height: 36px; padding: 0 12px; color: #0369a1; background: #ffffff; border: 1px solid #97a3b6; border-radius: 12px; font: 400 14px Roboto, 'Helvetica Neue', sans-serif; cursor: pointer; transition: background 0.2s; } .ds-barbutton:hover { background: rgba(3, 105, 161, 0.04); } .ds-barbutton:focus-visible { outline: 2px solid #0369a1; outline-offset: 2px; }"
+    },
+    {
+      "name": "Text Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "表單文字輸入框（k-input）。",
+      "html": "<input class=\"ds-input\" value=\"米克斯\">",
+      "css": ".ds-input { width: 240px; height: 32px; padding: 0 8px; color: #475569; background: #ffffff; border: 1px solid #97a3b6; border-radius: 4px; font: 400 14px Roboto, 'Helvetica Neue', sans-serif; transition: all 0.2s; } .ds-input:focus { outline: none; border-color: #0369a1; box-shadow: 0 0 0 3px rgba(3, 105, 161, 0.2); }"
+    },
+    {
+      "name": "Form Field",
+      "kind": "custom",
+      "refersTo": "form-panel",
+      "description": "線框面板內的表單欄位，標題靠右。",
+      "html": "<div class=\"ds-form\"><label class=\"ds-field\"><span class=\"ds-title\"><b>*</b>毛孩名稱</span><input class=\"ds-field-input\" value=\"豆豆\"></label></div>",
+      "css": ".ds-form { display: flex; padding: 8px; background: #ffffff; border: 1px solid #97a3b6; border-radius: 12px; box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05); } .ds-field { display: flex; align-items: center; gap: 8px; height: 40px; padding: 4px; font: 400 14px Roboto, 'Helvetica Neue', sans-serif; } .ds-title { width: 96px; text-align: right; color: #374151; } .ds-title b { color: #ef4444; margin-right: 4px; } .ds-field-input { height: 32px; padding: 0 8px; color: #475569; border: 1px solid #97a3b6; border-radius: 4px; } .ds-field-input:focus { outline: none; border-color: #0369a1; box-shadow: 0 0 0 3px rgba(3, 105, 161, 0.2); }"
+    },
+    {
+      "name": "Sidebar",
+      "kind": "nav",
+      "refersTo": "sidebar",
+      "description": "青色（cyan-700）側欄抽屜。",
+      "html": "<nav class=\"ds-sidebar\"><div class=\"ds-sb-head\">選單</div><button class=\"ds-sb-item\">預約管理</button><button class=\"ds-sb-item\">服務訂單</button><div class=\"ds-sb-sub\"><button class=\"ds-sb-subitem\">會員資料</button></div></nav>",
+      "css": ".ds-sidebar { display: flex; flex-direction: column; width: 256px; background: #007595; color: #ffffff; font-family: Roboto, 'Helvetica Neue', sans-serif; } .ds-sb-head { height: 44px; display: flex; align-items: center; padding: 0 16px; border-bottom: 1px solid #0092b8; font-size: 18px; font-weight: 700; } .ds-sb-item, .ds-sb-subitem { display: flex; align-items: center; width: 100%; height: 40px; padding: 0 16px; color: inherit; background: none; border: 0; font-size: 16px; text-align: left; cursor: pointer; transition: background 0.2s; } .ds-sb-item:hover { background: #0092b8; } .ds-sb-sub { background: rgba(255, 255, 255, 0.1); padding: 4px 0; } .ds-sb-subitem:hover { background: rgba(255, 255, 255, 0.2); } .ds-sb-subitem { padding-left: 44px; } .ds-sb-item:focus-visible, .ds-sb-subitem:focus-visible { outline: 2px solid #ffffff; outline-offset: -2px; }"
+    },
+    {
+      "name": "Tab Strip",
+      "kind": "nav",
+      "refersTo": "tab-active",
+      "description": "開啟中的頁面分頁籤。",
+      "html": "<div class=\"ds-tabs\"><a class=\"ds-tab ds-tab-active\">毛孩查詢</a><a class=\"ds-tab\">預約管理</a></div>",
+      "css": ".ds-tabs { display: flex; padding: 0 10px; border-bottom: 1px solid #e2e8f0; font: 400 14px Roboto, 'Helvetica Neue', sans-serif; } .ds-tab { display: flex; align-items: center; justify-content: center; min-width: 120px; height: 40px; padding: 0 16px; color: #64748b; cursor: pointer; } .ds-tab:hover { color: #334155; background: rgba(3, 105, 161, 0.04); } .ds-tab-active { color: #0369a1; font-weight: 800; box-shadow: inset 0 -2px 0 #0369a1; }"
+    },
+    {
+      "name": "Query Grid",
+      "kind": "custom",
+      "refersTo": "",
+      "description": "查詢頁 AG Grid（Quartz）配色示意。",
+      "html": "<table class=\"ds-grid\"><thead><tr><th>會員</th><th>毛孩</th><th>電話</th></tr></thead><tbody><tr><td>王小明</td><td>豆豆</td><td>0912345678</td></tr><tr class=\"ds-odd\"><td>林美華</td><td>咪咪</td><td>0922333444</td></tr><tr class=\"ds-sel\"><td>陳大文</td><td>小黑</td><td>0933555666</td></tr></tbody></table>",
+      "css": ".ds-grid { border-collapse: collapse; font: 400 14px Roboto, 'Helvetica Neue', sans-serif; color: #111827; border: 1px solid #94a3b8; } .ds-grid th { background: #cbd5e1; text-align: left; font-weight: 600; } .ds-grid th, .ds-grid td { padding: 8px 16px; border-bottom: 1px solid #94a3b8; } .ds-grid tr.ds-odd td { background: #f1f5f9; } .ds-grid tr.ds-sel td { background: #bae6fd; } .ds-grid tbody tr:hover td { background: rgba(3, 105, 161, 0.05); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Grooming Counter",
+    "overview": "介面是美容店櫃台本身：工具擺在手邊、檯面乾淨、客人在場也不慢。每個畫面都是作業台，不是展示台。資訊密度高、裝飾近乎零，品牌色只出現在側欄、logo 與互動狀態。\n\n結構固定：青色側欄抽屜收合在左，白色頁首 44px，下方一排分頁籤，內容區灰底上放白色線框面板。列表頁是工具列＋AG Grid，編輯頁是工具列＋線框表單＋明細分頁。",
+    "keyCharacteristics": [
+      "青藍單一品牌色，只用在導覽與品牌位置",
+      "1px 灰藍線框分區，靜止時平面",
+      "高密度表格與標題靠右對齊的表單",
+      "Material icon 作為唯一圖像語言"
+    ],
+    "rules": [
+      {
+        "name": "The One Teal Rule",
+        "body": "品牌情緒只由青藍系承擔，且只出現在導覽、品牌與作用中狀態；資料區保持中性。",
+        "section": "colors"
+      },
+      {
+        "name": "The Two Teals Rule",
+        "body": "Counter Teal 只用在品牌位置（側欄、logo、首頁排程），Harbor Blue 只用在互動狀態（按鈕、focus、選取、作用中）；不引入第三個藍。",
+        "section": "colors"
+      },
+      {
+        "name": "The Weight-Not-Size Rule",
+        "body": "不新增上表以外的字級；同一角色的強調與作用中狀態用字重與顏色表達。",
+        "section": "typography"
+      },
+      {
+        "name": "The No-Kicker Rule",
+        "body": "不用全大寫、加寬字距的小標籤；中文欄位名稱直接用 Caption。",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat-At-Rest Rule",
+        "body": "頁面內的面板、按鈕、表格不加陰影；陰影只屬於浮層（彈窗、日曆、側欄抽屜）。",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do 動作按鈕一律用 k-barbutton，放在工具列。",
+      "Do 新面板用 1px Slate Line＋12px 圓角＋Surface 底。",
+      "Do 色碼走 kstyle.scss 的 --k-* 變數或本檔 token。",
+      "Do 表單欄位包在 app-form-field 內，維持標題靠右、欄高 40px。"
+    ],
+    "donts": [
+      "Don't 引入 Counter Teal、Harbor Blue 以外的藍色（例如 Tailwind blue-*、Material azure）。",
+      "Don't 在頁面內的面板、卡片、按鈕加陰影。",
+      "Don't 在作業畫面新增字級或裝飾性插圖。",
+      "Don't 把青藍用在資料區背景或大面積色塊。"
+    ]
+  }
+}

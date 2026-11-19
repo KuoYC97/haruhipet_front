@@ -1,0 +1,16 @@
+<app-layout>
+  <app-query-bar
+    top
+    [showDate]="true"
+    [(date)]="orderDate"
+    (add)="onAdd()"
+    (searchClick)="fetchGridData()"
+  ></app-query-bar>
+
+  <app-query-grid
+    content
+    [pageFetcher]="pageFetcher()"
+    [colDefs]="gridColDefs"
+    (rowDoubleClicked)="onRowDoubleClicked($event)"
+  ></app-query-grid>
+</app-layout>

@@ -1,0 +1,44 @@
+<div class="dlg-header">
+  <span class="dlg-title">{{ title }}</span>
+  <button mat-icon-button (click)="onClose()" title="關閉">
+    <mat-icon>close</mat-icon>
+  </button>
+</div>
+
+<div class="dlg-search">
+  <div class="search-input-wrap">
+    <mat-icon class="search-icon">search</mat-icon>
+    <input
+      type="text"
+      [ngModel]="keyword()"
+      [placeholder]="placeholder"
+      (ngModelChange)="onKeywordChange($event)"
+      (keydown.enter)="onEnter()"
+    />
+    @if (keyword()) {
+    <button mat-icon-button class="clear-btn" title="清除" (click)="clearSearch()">
+      <mat-icon>close</mat-icon>
+    </button>
+    }
+  </div>
+  <button mat-stroked-button class="search-btn" (click)="loadData()">
+    <mat-icon>search</mat-icon>
+    搜尋
+  </button>
+</div>
+
+<mat-dialog-content class="dlg-content">
+  <app-query-grid
+    [pageFetcher]="pageFetcher()"
+    [colDefs]="gridColDefs"
+    [headerHeight]="40"
+    [rowHeight]="36"
+    (rowClicked)="onRowClicked($event)"
+    (rowDoubleClicked)="onRowDoubleClicked($event)"
+  />
+</mat-dialog-content>
+
+<mat-dialog-actions align="end" class="dlg-actions">
+  <button mat-button (click)="onClose()">取消</button>
+  <button mat-flat-button color="primary" [disabled]="!selectedRow()" (click)="onConfirm()">確認</button>
+</mat-dialog-actions>

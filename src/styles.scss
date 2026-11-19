@@ -1,0 +1,61 @@
+@use '@angular/material' as mat;
+@use 'tailwindcss';
+@use './app/scss/theme-colors' as theme-colors;
+@use './app/scss/kstyle.scss';
+
+/* Material 核心與主題 ====================================== */
+@include mat.core();
+
+// primary／tertiary 調色盤由 #0369a1（Harbor Blue）產生，見 app/scss/_theme-colors.scss
+$my-theme: mat.define-theme(
+  (
+    color: (
+      theme-type: light,
+      primary: theme-colors.$primary-palette,
+      tertiary: theme-colors.$tertiary-palette,
+    ),
+    typography: (
+      brand-family: 'Roboto, "Helvetica Neue", sans-serif',
+      plain-family: 'Roboto, "Helvetica Neue", sans-serif',
+    ),
+  )
+);
+
+html {
+  color-scheme: light;
+  @include mat.all-component-themes($my-theme);
+  @include mat.typography-hierarchy($my-theme);
+}
+/* ========================================================== */
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: Roboto, 'Helvetica Neue', sans-serif;
+  background-color: #f9fafb;
+  color: #111827;
+  overflow: hidden;
+}
+
+app-root {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+@layer base {
+  .mdc-notched-outline__notch {
+    border-right: 0 !important;
+  }
+
+  /* 全域設定 mat-icon 邊距 */
+  mat-icon,
+  .mat-icon {
+    margin-right: 0 !important;
+  }
+}

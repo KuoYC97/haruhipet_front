@@ -1,0 +1,21 @@
+// homevisit 模組資料結構（本模組定案版本）
+
+Table homevisit {
+  pk varchar(36) [pk, default: `uuid_generate_v7()`]
+  kmmin decimal(5,1) [not null, note: '距離下限(含)，單位公里']
+  kmmax decimal(5,1) [not null, note: '距離上限(含)，單位公里']
+  fee decimal(10,2) [not null, note: '單趟費用。來回由 svcorder_item.qty=2 表達']
+  status varchar(20) [not null, default: 'ACTIVE', note: '啟用=ACTIVE、停用=INACTIVE，只允許這兩個值']
+  ver integer [not null, default: 0]
+  createtime timestamp(6) [not null, default: `now()`]
+  updatetime timestamp(6)
+
+  Note: '''
+    到府費率，以停用取代刪除（被 svcorder_item 引用）。
+    查費率：以 appointment.km 找 status='ACTIVE' 且 kmmin <= km <= kmmax 的列；km 為 null 或查無列時無費率。
+    存檔時須檢查，違反回 400：
+    1. kmmin 須 >= 0 且 <= kmmax；fee 須 > 0
+    2. ACTIVE 列之間距離區間不可重疊，允許有空隙；訊息須指出與哪一列重疊
+    /status 改為 ACTIVE 時同樣檢查第 2 項。
+  '''
+}

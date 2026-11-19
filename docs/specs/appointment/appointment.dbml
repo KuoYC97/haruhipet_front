@@ -1,0 +1,87 @@
+// appointment 模組資料結構（本模組定案版本）
+
+Table appointment {
+  pk varchar(36) [pk, default: `uuid_generate_v7()`]
+  appointmentid varchar(20) [not null, unique, note: '預約編號，IdNumSvc 自動編號 A+5碼']
+  petuid varchar(36) [not null, note: '毛孩。會員由 pet.memberuid 取得，本表不另存', ref: > pet.pk]
+  apptdate date [not null, note: '預約日期']
+  appttime time [not null, note: '預約時間']
+  svcplace varchar(4) [not null, default: 'S', note: '服務地點(到店=S、到府=H)，只允許這兩個值']
+  address varchar(300) [note: '到府地址。svcplace=H 時必填']
+  km decimal(5,1) [note: '到府距離(公里)，人工輸入。開單時以此查 homevisit 費率']
+  status varchar(20) [not null, default: 'BOOKED', note: '狀態(已預約=BOOKED、已到店=ARRIVED、取消=CANCELLED、未到=NO_SHOW)，只允許這四個值']
+  estmin integer [note: '預估服務時間(分鐘)，人工輸入。null 代表未估']
+  rmk varchar(200) [note: '備註']
+  ver integer [not null, default: 0]
+  createtime timestamp(6) [not null, default: `now()`]
+  updatetime timestamp(6)
+
+  indexes {
+    (apptdate)
+    (petuid)
+  }
+
+  Note: '''
+    預約主表，只負責到店之前；到店後的進度與金額記在 svcorder。一張預約對一隻毛孩，最多開出一張訂單。
+    以 CANCELLED 取代刪除（被 svcorder 引用）。
+    appointmentid 由後端新增時自動產生，修改時沿用原值，不接受前端傳入。
+    狀態轉換：
+    1. BOOKED → ARRIVED：只能由「從預約開單」觸發，與建立訂單同一交易；之後不可再變更
+    2. BOOKED → CANCELLED／NO_SHOW：人工
+    3. CANCELLED／NO_SHOW → BOOKED：人工，限 apptdate >= 今日
+    存檔時須檢查，違反回 400：
+    1. status 不為 BOOKED 時只可修改 rmk
+    2. svcplace=H 時 address 必填
+    3. appointment_item 列須符合該表 Note 所列檢查；訊息須指出是哪一筆
+  '''
+}
+
+Table appointment_item {
+  pk varchar(36) [pk, default: `uuid_generate_v7()`]
+  appointmentuid varchar(36) [not null, note: '所屬預約單', ref: > appointment.pk]
+  svctype varchar(10) [not null, note: '服務類型(基本服務=BASIC、加價服務=EXTRA)，只允許這兩個值']
+  basicsvcuid varchar(36) [note: 'svctype=BASIC 時必填，否則為 null', ref: > basicsvc.pk]
+  extrasvcuid varchar(36) [note: 'svctype=EXTRA 時必填，否則為 null', ref: > extrasvc.pk]
+  createtime timestamp(6) [not null, default: `now()`]
+  updatetime timestamp(6)
+
+  indexes {
+    (appointmentuid)
+  }
+
+  Note: '''
+    預約服務明細，子表，隨主表一起存檔，可實體刪除。可為 0 筆。
+    只存預計項目的參照，不存金額；開單時轉為 svcorder_item 並查建議價。
+    存檔時須檢查，違反回 400：
+    1. svctype 與 basicsvcuid／extrasvcuid 的對應如欄位 note 所列
+    2. 所選服務的 speciesuid 必須等於毛孩的 speciesuid（不檢查服務是否啟用）
+  '''
+}
+
+Table pet {
+  pk varchar(36) [pk]
+  petid varchar(16) [not null, unique]
+  name varchar(48) [not null]
+  memberuid varchar(36) [not null]
+  speciesuid varchar(36) [not null]
+
+  Note: '唯讀摘要，完整定義見 docs/specs/pet/pet.dbml'
+}
+
+Table basicsvc {
+  pk varchar(36) [pk]
+  basicsvcid varchar(16) [not null, unique]
+  name varchar(100) [not null]
+  speciesuid varchar(36) [not null]
+
+  Note: '唯讀摘要，完整定義見 docs/specs/basicsvc/basicsvc.dbml'
+}
+
+Table extrasvc {
+  pk varchar(36) [pk]
+  extrasvcid varchar(16) [not null, unique]
+  name varchar(100) [not null]
+  speciesuid varchar(36) [not null]
+
+  Note: '唯讀摘要，完整定義見 docs/specs/extrasvc/extrasvc.dbml'
+}

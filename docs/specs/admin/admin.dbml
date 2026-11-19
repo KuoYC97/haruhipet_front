@@ -1,0 +1,19 @@
+// admin 模組資料結構（本模組定案版本）
+
+Table admin {
+  pk varchar(36) [pk, default: `uuid_generate_v7()`]
+  account varchar(32) [not null, unique, note: '登入帳號。區分大小寫，不可重複，不可含空白']
+  password varchar(100) [not null, note: 'BCrypt 雜湊（60 字元），故預留 100。API 只收不回']
+  name varchar(20) [not null, note: '使用者名稱']
+  status varchar(20) [not null, default: 'ACTIVE', note: '啟用=ACTIVE、停用=INACTIVE。停用後無法登入']
+  ver integer [not null, default: 0]
+  createtime timestamp(6) [not null, default: `now()`]
+  updatetime timestamp(6)
+
+  Note: '''
+    帳號。無角色/權限欄位，所有登入者權限相同。
+    刪除前置條件：不可刪除目前登入的帳號；刪除啟用中的帳號後須仍有其他啟用帳號；無其他表參照本表，可實體刪除。
+    停用前置條件：不可停用目前登入的帳號；停用後須仍有其他啟用帳號（同時送出時以鎖定判斷，不會兩筆都成功）。
+    密碼或 status 變更、帳號刪除後，該帳號既有的登入立即失效（JWT 內帶密碼雜湊的摘要，JwtFilter 每個請求核對）。
+  '''
+}

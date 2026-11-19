@@ -1,0 +1,174 @@
+// svcorder 模組資料結構（本模組定案版本）
+
+Table svcorder {
+  pk varchar(36) [pk, default: `uuid_generate_v7()`]
+  svcorderid varchar(20) [not null, unique, note: '訂單編號，IdNumSvc 自動編號 S+5碼']
+  appointmentuid varchar(36) [unique, note: '來源預約單，現場客為 null。一張預約最多對一張訂單（含已取消）', ref: - appointment.pk]
+  memberuid varchar(36) [not null, note: '會員。開單時由 pet.memberuid 帶入，之後不隨毛孩換飼主變動', ref: > member.pk]
+  petuid varchar(36) [not null, note: '毛孩', ref: > pet.pk]
+  orderdate date [not null, note: '服務日期，開單當天']
+  notifytime timestamp(6) [note: '通知取件時間，只記第一次通知，有值後不可變更。null 代表尚未通知']
+  isnew varchar(1) [not null, default: 'N', note: '新客標記(是=Y、否=N)，只允許這兩個值。開單時預設：該會員無 COMPLETED 訂單為 Y，否則 N；可人工修改']
+  status varchar(20) [not null, default: 'OPEN', note: '狀態(服務中=OPEN、已結帳=COMPLETED、取消=CANCELLED)，只允許這三個值']
+  totalamount decimal(10,2) [not null, default: 0, note: '應收總額 = Σ(svcorder_item.price × qty) − discount，price 為 null 的列以 0 計。由後端每次存檔重算，不採用前端傳入值']
+  discount decimal(10,2) [not null, default: 0, note: '折扣金額，原因寫在 rmk']
+  paymethod varchar(20) [note: '付款方式(現金=CASH、轉帳=TRANSFER、LINE Pay=LINEPAY)，只允許這三個值。結帳時必填']
+  rmk varchar(200) [note: '備註']
+  ver integer [not null, default: 0]
+  createtime timestamp(6) [not null, default: `now()`]
+  updatetime timestamp(6)
+
+  indexes {
+    (memberuid)
+    (orderdate)
+    (petuid)
+  }
+
+  Note: '''
+    服務訂單主表(美容單)，記錄到店後的服務進度與實際金額。一張訂單對一隻毛孩。
+    以 CANCELLED 取代刪除。無實收金額/付款時間欄位——現場一次結清，status=COMPLETED 即隱含收訖。
+    svcorderid 由後端新增時自動產生，修改時沿用原值，不接受前端傳入。
+    開單：
+    1. 從預約開單：預約須為 BOOKED；同一交易內建立訂單並將預約改為 ARRIVED。帶入 petuid；appointment_item 逐筆轉為 BASIC／EXTRA 明細（svcname 快照、price 帶建議價，查無為 null）；svcplace=H 時加一筆 HOMEVISIT（以 appointment.km 查 homevisit，qty=2，查無時 homevisituid、price 為 null）
+    2. 現場開單：appointmentuid 為 null
+    3. 兩者皆由 pet.memberuid 帶入 memberuid；複製該毛孩最近一筆 COMPLETED 訂單的 svcorder_style
+    4. 明細首次出現 BASIC 且毛孩品種的 species_variety.fee 不為 null 時，加一筆 VARIETYFEE（price=fee、qty=1）
+    狀態轉換：OPEN → COMPLETED（結帳）、OPEN → CANCELLED；COMPLETED、CANCELLED 不可再變更。訂單取消不影響預約狀態。
+    存檔時須檢查，違反回 400：
+    1. status 不為 OPEN 時只可修改 rmk 與 svcorder_style
+    2. petuid 僅 appointmentuid 為 null 時可變更；變更時 memberuid 改為新毛孩的 pet.memberuid
+    3. 改為 COMPLETED 時：paymethod 必填；所有 svcorder_item.price 不可為 null，訊息須指出是哪一筆
+    4. discount 須 >= 0 且 <= Σ(price × qty)
+    5. svcorder_item、svcorder_style 列須符合各表 Note 所列檢查；訊息須指出是哪一筆
+  '''
+}
+
+Table svcorder_item {
+  pk varchar(36) [pk, default: `uuid_generate_v7()`]
+  svcorderuid varchar(36) [not null, note: '所屬訂單', ref: > svcorder.pk]
+  itemtype varchar(12) [not null, note: '明細類型(基本服務=BASIC、加價服務=EXTRA、品種加費=VARIETYFEE、到府費=HOMEVISIT、臨時費用=ADHOC)，只允許這五個值']
+  basicsvcuid varchar(36) [note: 'itemtype=BASIC 時必填，否則為 null', ref: > basicsvc.pk]
+  extrasvcuid varchar(36) [note: 'itemtype=EXTRA 時必填，否則為 null', ref: > extrasvc.pk]
+  varietyuid varchar(36) [note: 'itemtype=VARIETYFEE 時必填，否則為 null', ref: > species_variety.pk]
+  homevisituid varchar(36) [note: 'itemtype=HOMEVISIT 時使用，查無費率時為 null；其他類型為 null', ref: > homevisit.pk]
+  svcname varchar(100) [not null, note: '快照：建立明細當下的服務名稱，不可 JOIN 即時查。ADHOC 為人工填寫']
+  price decimal(10,2) [note: '實際成交單價；小計 = price × qty。null 代表尚未定價，僅 OPEN 期間允許']
+  qty decimal(5,1) [not null, default: 1, note: '數量，單位見本表 unit。HOMEVISIT 固定為 2(來回)']
+  unit varchar(10) [note: '快照：計價單位(分鐘=MINUTE、小時=HOUR、部位=PART)，由後端建立 EXTRA 明細時寫入；固定價與非 EXTRA 為 null']
+  unitqty decimal(5,1) [note: '快照：一單位的量，如「每 10 分鐘」填 10；與 unit 同為 null 或同不為 null，須 > 0']
+  createtime timestamp(6) [not null, default: `now()`]
+  updatetime timestamp(6)
+
+  indexes {
+    (svcorderuid)
+  }
+
+  Note: '''
+    訂單服務明細，子表，隨主表一起存檔，可實體刪除。
+    ADHOC 為現場條件觸發、不在定價表裡的費用——環境清潔費(寄生蟲3隻以上,500起)、情緒保定費(貓需兩人保定,300~600)。
+    存檔時須檢查，違反回 400：
+    1. itemtype 與各參照欄位的對應如欄位 note 所列
+    2. price 不為 null 時須 >= 0；qty 須 > 0；HOMEVISIT 的 qty 須為 2；unit、unitqty 僅 itemtype=EXTRA 可有值
+    3. 同一訂單 VARIETYFEE 至多一筆
+    4. BASIC／EXTRA 所選服務的 speciesuid 必須等於毛孩的 speciesuid（不檢查服務是否啟用）
+  '''
+}
+
+Table svcorder_style {
+  pk varchar(36) [pk, default: `uuid_generate_v7()`]
+  svcorderuid varchar(36) [not null, note: '所屬訂單', ref: > svcorder.pk]
+  styleitemuid varchar(36) [not null, note: '造型選項。部位由 style_item.styleuid 取得，本表不另存', ref: > style_item.pk]
+  createtime timestamp(6) [not null, default: `now()`]
+  updatetime timestamp(6)
+
+  indexes {
+    (svcorderuid, styleitemuid) [unique]
+  }
+
+  Note: '''
+    造型規格，子表，隨主表一起存檔，可實體刪除；訂單結帳、取消後仍可修改。可為 0 筆。
+    供下次美容參考「上次剪成什麼樣」，故存在訂單而非 pet。不存選項名稱快照，選項改名時隨之顯示新名稱。
+    存檔時須檢查，違反回 400：
+    1. 選項所屬部位的 style.speciesuid 必須等於毛孩的 speciesuid（不檢查部位、選項是否啟用）
+    2. 同一訂單 styleitemuid 不可重複；所屬部位 style.ismulti='N' 者，同一部位至多一筆
+  '''
+}
+
+Table appointment {
+  pk varchar(36) [pk]
+  appointmentid varchar(20) [not null, unique]
+  km decimal(5,1)
+
+  Note: '唯讀摘要，完整定義見 docs/specs/appointment/appointment.dbml'
+}
+
+Table member {
+  pk varchar(36) [pk]
+  memberid varchar(16) [not null, unique]
+  name varchar(20) [not null]
+
+  Note: '唯讀摘要，完整定義見 docs/specs/member/member.dbml'
+}
+
+Table pet {
+  pk varchar(36) [pk]
+  petid varchar(16) [not null, unique]
+  name varchar(48) [not null]
+  memberuid varchar(36) [not null]
+  speciesuid varchar(36) [not null]
+  varietyuid varchar(36)
+
+  Note: '唯讀摘要，完整定義見 docs/specs/pet/pet.dbml'
+}
+
+Table basicsvc {
+  pk varchar(36) [pk]
+  basicsvcid varchar(16) [not null, unique]
+  name varchar(100) [not null]
+  speciesuid varchar(36) [not null]
+
+  Note: '唯讀摘要，完整定義見 docs/specs/basicsvc/basicsvc.dbml'
+}
+
+Table extrasvc {
+  pk varchar(36) [pk]
+  extrasvcid varchar(16) [not null, unique]
+  name varchar(100) [not null]
+  speciesuid varchar(36) [not null]
+
+  Note: '唯讀摘要，完整定義見 docs/specs/extrasvc/extrasvc.dbml'
+}
+
+Table species_variety {
+  pk varchar(36) [pk]
+  name varchar(24) [not null]
+  fee decimal(10,2)
+
+  Note: '唯讀摘要，完整定義見 docs/specs/species/species.dbml'
+}
+
+Table homevisit {
+  pk varchar(36) [pk]
+  kmmin decimal(5,1) [not null]
+  kmmax decimal(5,1) [not null]
+  fee decimal(10,2) [not null]
+
+  Note: '唯讀摘要，完整定義見 docs/specs/homevisit/homevisit.dbml'
+}
+
+Table style_item {
+  pk varchar(36) [pk]
+  styleuid varchar(36) [not null, ref: > style.pk]
+  name varchar(24) [not null]
+
+  Note: '唯讀摘要，完整定義見 docs/specs/style/style.dbml'
+}
+
+Table style {
+  pk varchar(36) [pk]
+  speciesuid varchar(36) [not null]
+  name varchar(24) [not null]
+  ismulti varchar(1) [not null]
+
+  Note: '唯讀摘要，完整定義見 docs/specs/style/style.dbml'
+}

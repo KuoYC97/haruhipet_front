@@ -1,0 +1,94 @@
+<app-layout>
+  <app-edit-bar
+    top
+    [mode]="mode()"
+    [showDelete]="false"
+    [showEdit]="!isSubmitting()"
+    [showAdd]="!isSubmitting()"
+    [showStatus]="true"
+    [isActive]="isActive()"
+    [statusDisabled]="isSubmitting()"
+    (save)="onSave()"
+    (cancelClick)="onCancel()"
+    (add)="onAdd()"
+    (edit)="onEdit()"
+    (statusToggle)="toggleStatus()"
+  ></app-edit-bar>
+
+  <form content [formGroup]="form" class="k-form">
+    <app-form-field title="服務編號" [width]="45">
+      <input type="text" class="k-input" formControlName="extrasvcId" readonly title="由系統自動編號，無法手動修改" />
+    </app-form-field>
+
+    <app-form-field title="服務名稱" [width]="45" [required]="true">
+      <input type="text" class="k-input" maxlength="100" formControlName="name" />
+    </app-form-field>
+
+    <app-form-field title="適用種類" [width]="45" [required]="true">
+      @if (mode() === 'a') {
+        <app-input-select formControlName="speciesUid" [options]="speciesOptions()" [isShowClear]="false" />
+      } @else {
+        <input type="text" class="k-input" readonly [value]="speciesName()" title="適用種類建立後無法修改" />
+      }
+    </app-form-field>
+  </form>
+
+  <mat-tab-group content [mat-stretch-tabs]="false" class="k-tabgroup">
+    <mat-tab label="定價">
+      <div class="h-full">
+        <app-edit-grid
+          [formArray]="prices"
+          [colDefs]="priceColDefs()"
+          [mode]="mode()"
+          [createGroup]="createPriceGroup"
+          [openDialog]="openPriceDlg"
+        ></app-edit-grid>
+      </div>
+    </mat-tab>
+  </mat-tab-group>
+</app-layout>
+
+<ng-template #priceDialogTemplate>
+  <form [formGroup]="priceForm">
+    <app-edit-dialog
+      [title]="editDlgMode() === 'a' ? '新增定價' : '編輯定價'"
+      [form]="priceForm"
+      [mode]="editDlgMode()"
+    >
+      @if (showSize()) {
+        <app-form-field title="體型" [width]="50" [titleWidth]="90">
+          <app-input-select [options]="sizeOptions()" formControlName="sizeUid"></app-input-select>
+        </app-form-field>
+      }
+      <app-form-field title="毛質類型" [width]="50" [titleWidth]="90">
+        <app-input-select [options]="coatOptions()" formControlName="coattypeUid"></app-input-select>
+      </app-form-field>
+      <app-form-field title="計價單位" [width]="50" [titleWidth]="90">
+        <app-input-select [options]="unitOptions" formControlName="unit"></app-input-select>
+      </app-form-field>
+      <app-form-field title="單位量" [width]="50" [titleWidth]="90" [required]="!!priceForm.controls.unit.value">
+        <app-input-number
+          mode="num"
+          [isDecimal]="true"
+          [decimalPlaces]="1"
+          [isNumber]="true"
+          [min]="0"
+          [max]="9999.9"
+          formControlName="unitQty"
+        ></app-input-number>
+      </app-form-field>
+      <app-form-field title="建議底價" [width]="50" [titleWidth]="90" [required]="true">
+        <app-input-number
+          mode="amt"
+          [isDecimal]="true"
+          [decimalPlaces]="2"
+          [isNumber]="true"
+          formControlName="price"
+        ></app-input-number>
+      </app-form-field>
+      @if (priceForm.hasError('unitQty')) {
+        <p class="w-full text-sm text-red-600">已選計價單位，單位量必填且須大於 0</p>
+      }
+    </app-edit-dialog>
+  </form>
+</ng-template>

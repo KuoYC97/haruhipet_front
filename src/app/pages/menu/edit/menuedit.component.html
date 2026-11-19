@@ -1,0 +1,58 @@
+<app-layout>
+  <app-edit-bar
+    top
+    [mode]="mode()"
+    (save)="onSave()"
+    (cancelClick)="onCancel()"
+    (add)="onAdd()"
+    (edit)="onEdit()"
+    (delete)="onDelete()"
+  ></app-edit-bar>
+
+  <form content [formGroup]="form" class="k-form">
+    <app-form-field title="節點種類" [width]="45" [required]="true">
+      <app-input-radio [formControl]="nodeKind" [options]="nodeKindOptions()" [itemWidth]="50"></app-input-radio>
+    </app-form-field>
+
+    <app-form-field title="節點代碼" [width]="45" [required]="true">
+      <input type="text" class="k-input" formControlName="nodeId" [readonly]="mode() === 'm'" />
+    </app-form-field>
+
+    <app-form-field title="顯示名稱" [width]="45" [required]="true">
+      <input type="text" class="k-input" formControlName="label" />
+    </app-form-field>
+
+    @if (nodeKindValue() === 'page') {
+      <app-form-field title="上層節點" [width]="45">
+        <app-input-select
+          formControlName="parentId"
+          [options]="parentOptions()"
+          clearLabel="-- 第一層 --"
+        ></app-input-select>
+      </app-form-field>
+
+      <app-form-field title="路由路徑" [width]="45" [required]="true">
+        <app-input-select formControlName="path" [options]="pathOptions()" [isShowClear]="false"></app-input-select>
+      </app-form-field>
+
+      <app-form-field title="頁面型態" [width]="45">
+        <input type="text" class="k-input" formControlName="type" readonly />
+      </app-form-field>
+    }
+
+    <app-form-field title="圖示" [width]="45" [required]="true">
+      <div class="flex h-full w-full items-center gap-2">
+        <app-input-select formControlName="icon" [options]="iconOptions()" [isShowClear]="false"></app-input-select>
+        <mat-icon>{{ iconValue() }}</mat-icon>
+      </div>
+    </app-form-field>
+
+    <app-form-field title="排序" [width]="45" [required]="true">
+      <app-input-number mode="num" [isNumber]="true" formControlName="seq"></app-input-number>
+    </app-form-field>
+
+    <app-form-field title="狀態" [width]="45" [required]="true">
+      <app-input-radio formControlName="status" [options]="statusOptions()" [itemWidth]="50"></app-input-radio>
+    </app-form-field>
+  </form>
+</app-layout>

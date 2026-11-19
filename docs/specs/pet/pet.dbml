@@ -1,0 +1,74 @@
+// pet 模組資料結構（本模組定案版本）
+
+Table pet {
+  pk varchar(36) [pk, default: `uuid_generate_v7()`]
+  petid varchar(16) [not null, unique, note: '毛孩編號，IdNumSvc 自動編號 P+5碼']
+  name varchar(48) [not null, note: '毛孩名稱']
+  memberuid varchar(36) [not null, note: '飼主', ref: > member.pk]
+  speciesuid varchar(36) [not null, note: '物種。建立後不可修改', ref: > species.pk]
+  varietyuid varchar(36) [note: '品種。null 代表未填', ref: > species_variety.pk]
+  coattypeuid varchar(36) [note: '毛質。null 代表未填', ref: > species_coat.pk]
+  sizeuid varchar(36) [note: '體型。由體重判定，null 代表未判定（體重未填，或該種類沒有啟用的體型）', ref: > species_size.pk]
+  birthday date [note: '生日']
+  kilogram decimal(4,1) [note: '體重(公斤，小數一位)。null 代表未填']
+  sex varchar(1) [not null, default: 'M', note: '性別(男=M、女=F)，只允許這兩個值']
+  iswafer varchar(1) [not null, default: 'N', note: '是否植入晶片(是=Y、否=N)，只允許這兩個值']
+  microchipno varchar(15) [note: '晶片號碼']
+  isalone varchar(1) [not null, default: 'N', note: '是否單獨留置，具攻擊性(是=Y、否=N)，只允許這兩個值']
+  isneutered varchar(1) [not null, default: 'N', note: '是否結紮(是=Y、否=N)，只允許這兩個值']
+  rmk varchar(200) [note: '備註']
+  status varchar(20) [not null, default: 'ACTIVE', note: '啟用=ACTIVE、停用=INACTIVE，只允許這兩個值。過世或不再往來以停用處理，原因寫 rmk']
+  ver integer [not null, default: 0]
+  createtime timestamp(6) [not null, default: `now()`]
+  updatetime timestamp(6)
+
+  indexes {
+    (memberuid, name) [unique]
+  }
+
+  Note: '''
+    毛孩資料，以停用取代刪除；停用的毛孩仍佔用名稱。
+    存檔時須檢查，違反回 400：
+    1. 修改時 speciesuid 不可變更
+    2. (memberuid, name) 不可重複；訊息須指出已存在的毛孩
+    3. sizeuid、varietyuid、coattypeuid 不為 null 時，所屬種類必須等於 speciesuid
+    4. iswafer 為 N 時，microchipno 必須為 null
+  '''
+}
+
+Table member {
+  pk varchar(36) [pk]
+  memberid varchar(16) [not null, unique]
+  name varchar(20) [not null]
+
+  Note: '唯讀摘要，完整定義見 docs/specs/member/member.dbml'
+}
+
+Table species {
+  pk varchar(36) [pk]
+  speciesid varchar(4) [not null, unique]
+  name varchar(24) [not null]
+
+  Note: '唯讀摘要，完整定義見 docs/specs/species/species.dbml'
+}
+
+Table species_size {
+  pk varchar(36) [pk]
+  name varchar(24) [not null]
+
+  Note: '唯讀摘要，完整定義見 docs/specs/species/species.dbml'
+}
+
+Table species_variety {
+  pk varchar(36) [pk]
+  name varchar(24) [not null]
+
+  Note: '唯讀摘要，完整定義見 docs/specs/species/species.dbml'
+}
+
+Table species_coat {
+  pk varchar(36) [pk]
+  name varchar(24) [not null]
+
+  Note: '唯讀摘要，完整定義見 docs/specs/species/species.dbml'
+}

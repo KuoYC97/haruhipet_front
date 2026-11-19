@@ -1,0 +1,179 @@
+<app-layout>
+  <app-edit-bar
+    top
+    [mode]="mode()"
+    [showDelete]="false"
+    [showStatus]="false"
+    [showEdit]="!isSubmitting()"
+    [showAdd]="!isSubmitting()"
+    (save)="onSave()"
+    (cancelClick)="onCancel()"
+    (add)="onAdd()"
+    (edit)="onEdit()"
+  >
+    @if (mode() === 'b') {
+      @if (status() === 'BOOKED') {
+        <button type="button" mat-stroked-button class="k-barbutton" [disabled]="isSubmitting()" (click)="openOrder()">
+          <mat-icon>receipt_long</mat-icon>
+          開單
+        </button>
+        <button
+          type="button"
+          mat-stroked-button
+          class="k-barbutton"
+          [disabled]="isSubmitting()"
+          (click)="changeStatus('CANCELLED')"
+        >
+          <mat-icon>event_busy</mat-icon>
+          取消預約
+        </button>
+        <button
+          type="button"
+          mat-stroked-button
+          class="k-barbutton"
+          [disabled]="isSubmitting()"
+          (click)="changeStatus('NO_SHOW')"
+        >
+          <mat-icon>person_off</mat-icon>
+          標記未到
+        </button>
+      }
+      @if ((status() === 'CANCELLED' || status() === 'NO_SHOW') && canRestore()) {
+        <button
+          type="button"
+          mat-stroked-button
+          class="k-barbutton"
+          [disabled]="isSubmitting()"
+          (click)="changeStatus('BOOKED')"
+        >
+          <mat-icon>restore</mat-icon>
+          恢復預約
+        </button>
+      }
+    }
+  </app-edit-bar>
+
+  <form content [formGroup]="form" class="k-form">
+    <app-form-field title="預約編號" [width]="45">
+      <input type="text" class="k-input" formControlName="appointmentId" readonly title="由系統自動編號" />
+    </app-form-field>
+    <app-form-field title="狀態" [width]="45">
+      <input type="text" class="k-input" [value]="statusLabel()" readonly />
+    </app-form-field>
+
+    <app-form-field title="毛孩" [width]="45" [required]="true">
+      <div class="flex w-full gap-1">
+        <app-input-popup
+          class="min-w-0 flex-1"
+          placeholder="請選擇毛孩"
+          [dlgComponent]="petDialog"
+          dlgTitle="毛孩查詢"
+          displayField="name"
+          formControlName="pet"
+        ></app-input-popup>
+        @if (mode() !== 'b' && !isLocked()) {
+          <button
+            type="button"
+            mat-icon-button
+            title="快速建檔"
+            aria-label="快速建檔"
+            class="shrink-0"
+            (click)="openQuickCreate()"
+          >
+            <mat-icon>person_add</mat-icon>
+          </button>
+        }
+      </div>
+    </app-form-field>
+    <app-form-field title="飼主" [width]="45">
+      <input type="text" class="k-input" [value]="memberName()" readonly />
+    </app-form-field>
+
+    <app-form-field title="預約日期" [width]="45" [required]="true">
+      <app-input-date formControlName="apptDate"></app-input-date>
+    </app-form-field>
+    <app-form-field title="預約時間" [width]="45" [required]="true">
+      <app-input-time formControlName="apptTime"></app-input-time>
+    </app-form-field>
+
+    <app-form-field title="預估服務時間(分)" [width]="45">
+      <app-input-number mode="num" [isNumber]="true" [min]="1" [max]="999" formControlName="estMin"></app-input-number>
+    </app-form-field>
+    <app-form-field title="服務地點" [width]="45" [required]="true">
+      <app-input-radio [options]="svcPlaceOptions" [itemWidth]="50" formControlName="svcPlace"></app-input-radio>
+    </app-form-field>
+
+    @if (isHomeVisit()) {
+      <app-form-field title="到府地址" [width]="45" [required]="true">
+        <input type="text" class="k-input" maxlength="300" formControlName="address" />
+      </app-form-field>
+      <app-form-field title="到府距離(km)" [width]="45">
+        <app-input-number
+          mode="num"
+          [isNumber]="true"
+          [isDecimal]="true"
+          [decimalPlaces]="1"
+          [min]="0"
+          [max]="9999.9"
+          formControlName="km"
+        ></app-input-number>
+      </app-form-field>
+    }
+
+    <app-form-field title="備註" [width]="90" [isFixedHeight]="false">
+      <app-input-textarea [rows]="5" [maxLength]="200" formControlName="rmk"></app-input-textarea>
+    </app-form-field>
+  </form>
+
+  <mat-tab-group content [mat-stretch-tabs]="false" class="k-tabgroup">
+    <mat-tab label="服務項目">
+      <div class="h-full">
+        <app-edit-grid
+          [formArray]="items"
+          [colDefs]="itemColDefs"
+          [mode]="itemMode()"
+          [createGroup]="createItemGroup"
+          [openDialog]="openItemDlg"
+        ></app-edit-grid>
+      </div>
+    </mat-tab>
+  </mat-tab-group>
+</app-layout>
+
+<ng-template #dialogTemplate>
+  <form [formGroup]="dialogForm">
+    <app-edit-dialog
+      [title]="editDlgMode() === 'a' ? '新增服務項目' : '編輯服務項目'"
+      [form]="dialogForm"
+      [mode]="editDlgMode()"
+    >
+      <app-form-field title="類型" [width]="100" [titleWidth]="90" [required]="true">
+        <app-input-radio [options]="svcTypeOptions" [itemWidth]="40" formControlName="svcType"></app-input-radio>
+      </app-form-field>
+      @if (dialogSvcType() === 'BASIC') {
+        <app-form-field title="基本服務" [width]="100" [titleWidth]="90" [required]="true">
+          <app-input-popup
+            placeholder="請選擇基本服務"
+            [dlgComponent]="basicsvcDialog"
+            [dlgData]="{ speciesUid: pet()?.speciesUid }"
+            dlgTitle="基本服務查詢"
+            displayField="name"
+            formControlName="basicsvc"
+          ></app-input-popup>
+        </app-form-field>
+      }
+      @if (dialogSvcType() === 'EXTRA') {
+        <app-form-field title="加價服務" [width]="100" [titleWidth]="90" [required]="true">
+          <app-input-popup
+            placeholder="請選擇加價服務"
+            [dlgComponent]="extrasvcDialog"
+            [dlgData]="{ speciesUid: pet()?.speciesUid }"
+            dlgTitle="加價服務查詢"
+            displayField="name"
+            formControlName="extrasvc"
+          ></app-input-popup>
+        </app-form-field>
+      }
+    </app-edit-dialog>
+  </form>
+</ng-template>

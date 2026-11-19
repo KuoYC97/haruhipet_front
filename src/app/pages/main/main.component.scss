@@ -1,0 +1,40 @@
+@use '@angular/material' as mat;
+
+.app-main {
+  @include mat.tabs-overrides(
+    (
+      container-height: 40px,
+      active-indicator-color: #0369a1,
+      active-label-text-color: #0369a1,
+      active-focus-label-text-color: #0369a1,
+      active-hover-label-text-color: #0369a1,
+      inactive-label-text-color: #64748b,
+      inactive-focus-label-text-color: #475569,
+      inactive-hover-label-text-color: #334155,
+
+      divider-color: #e2e8f0,
+      divider-height: 1px,
+    )
+  );
+
+  /* 選中時的樣式強化 */
+  .mdc-tab--active {
+    .mdc-tab__text-label {
+      font-weight: 800 !important;
+      color: #0369a1 !important;
+    }
+    mat-icon {
+      color: #0369a1 !important;
+    }
+  }
+
+  /* 游標懸停時的效果 */
+  .mat-mdc-tab-link {
+    min-width: 120px !important;
+    flex: 0 0 auto !important;
+
+    &:hover {
+      background-color: rgba(3, 105, 161, 0.04);
+    }
+  }
+}

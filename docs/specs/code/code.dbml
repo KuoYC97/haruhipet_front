@@ -1,0 +1,31 @@
+// code 模組資料結構（本模組定案版本）
+
+Table code {
+  pk varchar(36) [pk, default: `uuid_generate_v7()`]
+  codeid varchar(16) [not null, unique, note: '類別代碼']
+  name varchar(24) [not null, note: '類別名稱']
+  status varchar(20) [not null, default: 'ACTIVE', note: '啟用=ACTIVE、停用=INACTIVE，只允許這兩個值。類別停用時底下明細一律不可選']
+  ver integer [not null, default: 0]
+  createtime timestamp(6) [not null, default: `now()`]
+  updatetime timestamp(6)
+
+  Note: '共用代碼(類別)。codeid 無語意前綴規則'
+}
+
+Table code_item {
+  pk varchar(36) [pk, default: `uuid_generate_v7()`]
+  codeuid varchar(36) [not null, note: '所屬類別', ref: > code.pk]
+  codeitemid varchar(16) [not null, note: '代碼。同一類別內不可重複']
+  name varchar(24) [not null, note: '代碼名稱']
+  seq integer [not null, default: 0, note: '排序序號。只在順序有意義的類別填，其餘留 0 用 name 排']
+  status varchar(20) [not null, default: 'ACTIVE', note: '啟用=ACTIVE、停用=INACTIVE，只允許這兩個值']
+  createtime timestamp(6) [not null, default: `now()`]
+  updatetime timestamp(6)
+
+  indexes {
+    (codeuid)
+    (codeuid, codeitemid) [unique]
+  }
+
+  Note: '共用代碼(明細)。子表，隨主表一起存檔，可實體刪除'
+}

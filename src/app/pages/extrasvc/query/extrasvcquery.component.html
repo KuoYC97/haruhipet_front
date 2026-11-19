@@ -1,0 +1,10 @@
+<app-layout>
+  <app-query-bar top (add)="onAdd()" (searchClick)="fetchGridData()"></app-query-bar>
+
+  <app-query-grid
+    content
+    [pageFetcher]="pageFetcher()"
+    [colDefs]="gridColDefs"
+    (rowDoubleClicked)="onRowDoubleClicked($event)"
+  ></app-query-grid>
+</app-layout>

@@ -1,0 +1,65 @@
+// style 模組資料結構（本模組定案版本）
+
+Table style {
+  pk varchar(36) [pk, default: `uuid_generate_v7()`]
+  speciesuid varchar(36) [not null, note: '適用種類。建立後不可修改', ref: > species.pk]
+  name varchar(24) [not null, note: '部位名稱(長度、頭部、特殊等)']
+  ismulti varchar(1) [not null, default: 'N', note: '是否複選(是=Y、否=N)，只允許這兩個值。N 代表每張訂單此部位至多選一個選項']
+  seq integer [not null, default: 0, note: '顯示順序，小的在前']
+  status varchar(20) [not null, default: 'ACTIVE', note: '啟用=ACTIVE、停用=INACTIVE，只允許這兩個值']
+  ver integer [not null, default: 0]
+  createtime timestamp(6) [not null, default: `now()`]
+  updatetime timestamp(6)
+
+  indexes {
+    (speciesuid, name) [unique]
+  }
+
+  Note: '''
+    造型部位，以停用取代刪除（底下選項被 svcorder_style 引用）。底下掛 style_item，隨主表一起存檔。
+    部位停用時，底下選項一律不可選，不論各列自己的 status。種類停用不連動停用本表列。
+    ismulti 可修改，只影響之後的存檔檢查，不回頭檢查既有訂單。
+    存檔時須檢查，違反回 400：
+    1. 修改時 speciesuid 不可變更
+    2. (speciesuid, name) 不可重複（含停用列）；訊息須指出已存在的部位
+    3. style_item 列須符合該表 Note 所列檢查；訊息須指出是哪一筆
+  '''
+}
+
+Table style_item {
+  pk varchar(36) [pk, default: `uuid_generate_v7()`]
+  styleuid varchar(36) [not null, note: '所屬部位', ref: > style.pk]
+  name varchar(24) [not null, note: '選項名稱(5mm、小圓頭、馬鬃等)']
+  seq integer [not null, default: 0, note: '部位內的顯示順序，小的在前']
+  status varchar(20) [not null, default: 'ACTIVE', note: '啟用=ACTIVE、停用=INACTIVE，只允許這兩個值']
+  createtime timestamp(6) [not null, default: `now()`]
+  updatetime timestamp(6)
+
+  indexes {
+    (styleuid, name) [unique]
+  }
+
+  Note: '''
+    造型選項，子表，隨主表一起存檔。不存價格，需加價的造型由 extrasvc 計價。
+    名稱可修改；svcorder_style 不存名稱快照，既有訂單隨之顯示新名稱。
+    存檔時須檢查，違反回 400：
+    1. (styleuid, name) 不可重複（含停用列）
+    2. 原有列不在送來的清單即視為刪除；被 svcorder_style.styleitemuid 引用的列不可刪除，訊息須指出是哪一個選項並提示改設停用
+  '''
+}
+
+Table species {
+  pk varchar(36) [pk]
+  speciesid varchar(4) [not null, unique]
+  name varchar(24) [not null]
+
+  Note: '唯讀摘要，完整定義見 docs/specs/species/species.dbml'
+}
+
+Table svcorder_style {
+  pk varchar(36) [pk]
+  svcorderuid varchar(36) [not null]
+  styleitemuid varchar(36) [not null, ref: > style_item.pk]
+
+  Note: '唯讀摘要，完整定義見 docs/specs/svcorder/svcorder.dbml'
+}

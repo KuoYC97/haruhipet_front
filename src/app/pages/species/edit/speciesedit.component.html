@@ -1,0 +1,132 @@
+<app-layout>
+  <app-edit-bar
+    top
+    [mode]="mode()"
+    [showDelete]="false"
+    [showEdit]="!isSubmitting()"
+    [showAdd]="!isSubmitting()"
+    [showStatus]="true"
+    [isActive]="isActive()"
+    [statusDisabled]="isSubmitting()"
+    (save)="onSave()"
+    (cancelClick)="onCancel()"
+    (add)="onAdd()"
+    (edit)="onEdit()"
+    (statusToggle)="toggleStatus()"
+  ></app-edit-bar>
+
+  <form content [formGroup]="form" class="k-form">
+    <app-form-field title="種類代碼" [width]="45" [required]="true">
+      <input type="text" class="k-input" maxlength="4" formControlName="speciesId" />
+    </app-form-field>
+
+    <app-form-field title="種類名稱" [width]="45" [required]="true">
+      <input type="text" class="k-input" maxlength="24" formControlName="name" />
+    </app-form-field>
+  </form>
+
+  <mat-tab-group content [mat-stretch-tabs]="false" class="k-tabgroup">
+    <mat-tab label="品種">
+      <div class="h-full">
+        <app-edit-grid
+          [formArray]="varieties"
+          [colDefs]="varietyColDefs()"
+          [mode]="mode()"
+          [createGroup]="createVarietyGroup"
+          [openDialog]="openVarietyDlg"
+        ></app-edit-grid>
+      </div>
+    </mat-tab>
+
+    <mat-tab label="體型">
+      <div class="h-full">
+        <app-edit-grid
+          [formArray]="sizes"
+          [colDefs]="sizeColDefs"
+          [mode]="mode()"
+          [createGroup]="createSizeGroup"
+          [openDialog]="openSizeDlg"
+        ></app-edit-grid>
+      </div>
+    </mat-tab>
+
+    <mat-tab label="毛質">
+      <div class="h-full">
+        <app-edit-grid
+          [formArray]="coats"
+          [colDefs]="coatColDefs"
+          [mode]="mode()"
+          [createGroup]="createCoatGroup"
+          [openDialog]="openCoatDlg"
+          [beforeDelete]="checkCoatDelete"
+        ></app-edit-grid>
+      </div>
+    </mat-tab>
+  </mat-tab-group>
+</app-layout>
+
+<ng-template #sizeDialogTemplate>
+  <form [formGroup]="sizeForm">
+    <app-edit-dialog [title]="editDlgMode() === 'a' ? '新增體型' : '編輯體型'" [form]="sizeForm" [mode]="editDlgMode()">
+      <app-form-field title="體型名稱" [width]="50" [titleWidth]="90" [required]="true">
+        <input type="text" formControlName="name" maxlength="24" class="k-input" />
+      </app-form-field>
+      <app-form-field title="體重下限" [width]="50" [titleWidth]="90" [required]="true">
+        <app-input-number
+          mode="num"
+          [isDecimal]="true"
+          [decimalPlaces]="1"
+          [isNumber]="true"
+          [min]="0"
+          [max]="999.9"
+          formControlName="weightMin"
+        ></app-input-number>
+      </app-form-field>
+      <app-form-field title="狀態" [width]="50" [titleWidth]="90" [required]="true">
+        <app-input-radio [options]="statusOptions" [itemWidth]="50" formControlName="status"></app-input-radio>
+      </app-form-field>
+    </app-edit-dialog>
+  </form>
+</ng-template>
+
+<ng-template #varietyDialogTemplate>
+  <form [formGroup]="varietyForm">
+    <app-edit-dialog
+      [title]="editDlgMode() === 'a' ? '新增品種' : '編輯品種'"
+      [form]="varietyForm"
+      [mode]="editDlgMode()"
+    >
+      <app-form-field title="品種名稱" [width]="50" [titleWidth]="90" [required]="true">
+        <input type="text" formControlName="name" maxlength="24" class="k-input" />
+      </app-form-field>
+      <app-form-field title="加價金額" [width]="50" [titleWidth]="90">
+        <app-input-number
+          mode="amt"
+          [isDecimal]="true"
+          [decimalPlaces]="2"
+          [isNumber]="true"
+          formControlName="fee"
+        ></app-input-number>
+      </app-form-field>
+      <app-form-field title="建議毛質" [width]="50" [titleWidth]="90">
+        <app-input-select [options]="coatOptions()" formControlName="coattypeUid"></app-input-select>
+      </app-form-field>
+      <app-form-field title="狀態" [width]="50" [titleWidth]="90" [required]="true">
+        <app-input-radio [options]="statusOptions" [itemWidth]="50" formControlName="status"></app-input-radio>
+      </app-form-field>
+    </app-edit-dialog>
+  </form>
+</ng-template>
+
+<ng-template #coatDialogTemplate>
+  <form [formGroup]="coatForm">
+    <app-edit-dialog [title]="editDlgMode() === 'a' ? '新增毛質' : '編輯毛質'" [form]="coatForm" [mode]="editDlgMode()">
+      <app-form-field title="毛質名稱" [width]="50" [titleWidth]="90" [required]="true">
+        <input type="text" formControlName="name" maxlength="24" class="k-input" />
+      </app-form-field>
+      <app-form-field title="狀態" [width]="50" [titleWidth]="90" [required]="true">
+        <app-input-radio [options]="statusOptions" [itemWidth]="50" formControlName="status"></app-input-radio>
+      </app-form-field>
+    </app-edit-dialog>
+  </form>
+</ng-template>

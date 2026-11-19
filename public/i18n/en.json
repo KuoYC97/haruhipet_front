@@ -1,0 +1,72 @@
+{
+  "common": {
+    "menu": "Menu",
+    "add": "Add",
+    "date": "Date",
+    "edit": "Edit",
+    "delete": "Delete",
+    "save": "Save",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "close": "Close",
+    "search": "Search",
+    "insert": "Insert",
+    "confirm_delete": "Are you sure you want to delete this record?",
+    "confirm_cancel": "Are you sure you want to cancel?",
+    "show_inactive": "Show inactive"
+  },
+
+  "edit-grid": {
+    "confirm_delete": "Are you sure you want to delete this detail record?",
+    "please_select_row": "Please select a row first"
+  },
+
+  "admin": {
+    "title": "Admin Management"
+  },
+
+  "member": {
+    "title": "Member Management"
+  },
+
+  "test": {
+    "title": "Test"
+  },
+
+  "user-menu": {
+    "user": "User",
+    "login_time": "Login Time",
+    "logout": "Logout",
+    "logout_success": "Logged out"
+  },
+
+  "home": {
+    "calendar_title": "Appointment Date",
+    "summary_title": "Total Appointments",
+    "summary_unit": "Pets",
+    "schedule_title": "Grooming Schedule",
+    "date_label": "{{w}}, {{m}}/{{d}}/{{y}}",
+    "day_label": "{{m}}/{{d}}",
+    "week_label": "Month {{m}}, Week {{w}}",
+    "weekday_0": "Sun",
+    "weekday_1": "Mon",
+    "weekday_2": "Tue",
+    "weekday_3": "Wed",
+    "weekday_4": "Thu",
+    "weekday_5": "Fri",
+    "weekday_6": "Sat",
+    "add_appointment": "New Appointment",
+    "month_calendar": "Calendar",
+    "select_date": "Select Date",
+    "list_title": "Appointments",
+    "list_count": "{{count}} total",
+    "empty": "No appointments on this day",
+    "loading": "Loading…",
+    "load_error": "Failed to load appointments",
+    "appointment_tab": "Appointments",
+    "status_booked": "Booked",
+    "status_arrived": "Arrived",
+    "status_no_show": "No-show",
+    "status_cancelled": "Cancelled"
+  }
+}

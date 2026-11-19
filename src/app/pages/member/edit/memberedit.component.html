@@ -1,0 +1,98 @@
+<app-layout>
+  <app-edit-bar
+    top
+    [mode]="mode()"
+    [showDelete]="false"
+    [showEdit]="!isSubmitting()"
+    [showAdd]="!isSubmitting()"
+    [showStatus]="true"
+    [isActive]="isActive()"
+    [statusDisabled]="isSubmitting()"
+    (save)="onSave()"
+    (cancelClick)="onCancel()"
+    (add)="onAdd()"
+    (edit)="onEdit()"
+    (statusToggle)="toggleStatus()"
+  ></app-edit-bar>
+
+  <form content [formGroup]="form" class="k-form">
+    <app-form-field title="會員編號" [width]="45">
+      <input type="text" class="k-input" formControlName="memberId" readonly title="由系統自動編號，無法手動修改" />
+    </app-form-field>
+    <app-form-field title="會員姓名" [width]="45" [required]="true">
+      <input type="text" class="k-input" maxlength="20" formControlName="name" />
+    </app-form-field>
+
+    <app-form-field title="行動電話" [width]="45" [required]="true">
+      <app-input-number mode="tel" formControlName="mobilePhone" [maxLength]="10"></app-input-number>
+    </app-form-field>
+    <app-form-field title="市話" [width]="45">
+      <app-input-number mode="tel" formControlName="phone" [maxLength]="10"></app-input-number>
+    </app-form-field>
+
+    <app-form-field title="身分證字號" [width]="45">
+      <input type="text" class="k-input" formControlName="identityNo" maxlength="10" />
+    </app-form-field>
+    <app-form-field title="生日" [width]="45">
+      <app-input-date formControlName="birthday"></app-input-date>
+    </app-form-field>
+
+    <app-form-field title="地址" [width]="90">
+      <input type="text" class="k-input" maxlength="300" formControlName="address" />
+    </app-form-field>
+    <app-form-field title="備註" [width]="90" [isFixedHeight]="false">
+      <app-input-textarea [rows]="5" [maxLength]="200" formControlName="rmk"></app-input-textarea>
+    </app-form-field>
+  </form>
+
+  <mat-tab-group content [mat-stretch-tabs]="false" class="k-tabgroup">
+    <mat-tab label="毛孩">
+      <div class="h-full">
+        <app-query-grid
+          [embedded]="true"
+          [pageFetcher]="petFetcher()"
+          [colDefs]="petColDefs"
+          (rowDoubleClicked)="openPet($event)"
+        ></app-query-grid>
+      </div>
+    </mat-tab>
+    <mat-tab label="消費紀錄">
+      <div class="h-full">
+        <app-query-grid
+          [embedded]="true"
+          [pageFetcher]="orderFetcher()"
+          [colDefs]="orderColDefs"
+          (rowDoubleClicked)="openOrder($event)"
+        ></app-query-grid>
+      </div>
+    </mat-tab>
+    <mat-tab label="緊急聯絡人">
+      <div class="h-full">
+        <app-edit-grid
+          [formArray]="emrs"
+          [colDefs]="colDefs"
+          [mode]="mode()"
+          [createGroup]="createEmrMemberGroup"
+          [openDialog]="openDlg"
+        ></app-edit-grid>
+      </div>
+    </mat-tab>
+  </mat-tab-group>
+</app-layout>
+
+<ng-template #dialogTemplate let-data>
+  <form [formGroup]="dialogForm">
+    <app-edit-dialog
+      [title]="editDlgMode() === 'a' ? '新增聯絡人' : '編輯聯絡人'"
+      [form]="dialogForm"
+      [mode]="editDlgMode()"
+    >
+      <app-form-field title="聯絡人姓名" [width]="50" [titleWidth]="90" [required]="true">
+        <input type="text" formControlName="name" maxlength="20" class="k-input" />
+      </app-form-field>
+      <app-form-field title="聯絡人手機" [width]="50" [titleWidth]="90" [required]="true">
+        <app-input-number mode="tel" formControlName="mobilePhone" [maxLength]="10"></app-input-number>
+      </app-form-field>
+    </app-edit-dialog>
+  </form>
+</ng-template>

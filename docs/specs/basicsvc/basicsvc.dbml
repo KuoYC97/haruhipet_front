@@ -1,0 +1,66 @@
+// basicsvc 模組資料結構（本模組定案版本）
+
+Table basicsvc {
+  pk varchar(36) [pk, default: `uuid_generate_v7()`]
+  basicsvcid varchar(16) [not null, unique, note: '服務編號，IdNumSvc 自動編號 B+5碼']
+  name varchar(100) [not null, note: '服務名稱(洗澡、大修、純剃毛等)']
+  speciesuid varchar(36) [not null, note: '適用種類。建立後不可修改', ref: > species.pk]
+  status varchar(20) [not null, default: 'ACTIVE', note: '啟用=ACTIVE、停用=INACTIVE，只允許這兩個值']
+  ver integer [not null, default: 0]
+  createtime timestamp(6) [not null, default: `now()`]
+  updatetime timestamp(6)
+
+  indexes {
+    (speciesuid, name) [unique]
+  }
+
+  Note: '''
+    基本服務項目，以停用取代刪除（被 svcorder_item、appointment_item 引用）。底下掛 basicsvc_price，隨主表一起存檔。
+    種類停用不連動停用本表列。
+    basicsvcid 由後端新增時自動產生，修改時沿用原值，不接受前端傳入。
+    存檔時須檢查，違反回 400：
+    1. 修改時 speciesuid 不可變更
+    2. (speciesuid, name) 不可重複；訊息須指出已存在的項目
+    3. basicsvc_price 列須符合該表 Note 所列檢查；訊息須指出是哪一筆
+  '''
+}
+
+Table basicsvc_price {
+  pk varchar(36) [pk, default: `uuid_generate_v7()`]
+  basicsvcuid varchar(36) [not null, note: '所屬項目', ref: > basicsvc.pk]
+  coattypeuid varchar(36) [not null, note: '毛質類型', ref: > species_coat.pk]
+  weightmin decimal(5,1) [not null, note: '體重下限(含)，單位公斤']
+  weightmax decimal(5,1) [not null, note: '體重上限(含)，單位公斤']
+  price decimal(10,2) [not null, note: '建議底價。價目表全部標示「起」，成交價記在 svcorder_item.price']
+  createtime timestamp(6) [not null, default: `now()`]
+  updatetime timestamp(6)
+
+  indexes {
+    (basicsvcuid, coattypeuid, weightmin) [unique]
+  }
+
+  Note: '''
+    基本服務定價分級，子表，隨主表一起存檔，可實體刪除（訂單明細已快照名稱與價格，不參照本表）。
+    維度為體重區間 × 毛質類型 × 服務項目，不含體型——價目表的體型欄只是體重區間的分組標籤。
+    查價：以毛孩的 coattypeuid、kilogram 找 weightmin <= kilogram <= weightmax 的列；任一值為 null 或查無列時無建議價。
+    存檔時須檢查，違反回 400：
+    1. weightmin 須 >= 0 且 <= weightmax；price 須 > 0
+    2. coattypeuid 所屬種類必須等於所屬 basicsvc.speciesuid（不檢查毛質是否啟用）
+    3. 同一 basicsvcuid、同一 coattypeuid 下，體重區間不可重疊；允許有空隙
+  '''
+}
+
+Table species {
+  pk varchar(36) [pk]
+  speciesid varchar(4) [not null, unique]
+  name varchar(24) [not null]
+
+  Note: '唯讀摘要，完整定義見 docs/specs/species/species.dbml'
+}
+
+Table species_coat {
+  pk varchar(36) [pk]
+  name varchar(24) [not null]
+
+  Note: '唯讀摘要，完整定義見 docs/specs/species/species.dbml'
+}

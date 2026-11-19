@@ -1,0 +1,29 @@
+// menu 模組資料結構（本模組定案版本）；保留實體刪除，不適用停用取代刪除
+
+Table menu {
+  pk varchar(36) [pk, default: `uuid_generate_v7()`]
+  nodeid varchar(32) [not null, unique, note: '節點代碼。只允許小寫英文、數字、底線，違反回 400']
+  label varchar(24) [not null, note: '顯示名稱']
+  parentid varchar(32) [note: '上層節點的 nodeid（同表自我參照，非 FK），null 為第一層']
+  path varchar(100) [unique, note: '前端路由路徑，null 即為目錄節點']
+  icon varchar(32) [not null, note: 'Material icon 名稱']
+  type varchar(10) [note: '頁面型態']
+  seq integer [not null, default: 0, note: '同層排序']
+  status varchar(20) [not null, default: 'ACTIVE', note: '啟用=ACTIVE、停用=INACTIVE，只允許這兩個值']
+  ver integer [not null, default: 0]
+  createtime timestamp(6) [not null, default: `now()`]
+  updatetime timestamp(6)
+
+  indexes {
+    (parentid)
+  }
+
+  Note: '''
+    側邊選單。存檔時須檢查，違反回 400：
+    1. parentid 不為 null 時，必須指向存在的第一層目錄節點（該節點的 path 與 parentid 皆為 null）
+    2. 目錄節點（path 為 null）的 parentid、type 必須為 null
+    3. 頁面節點（path 不為 null）底下不可有子節點
+    4. 修改時 nodeid 不可變更
+    刪除前須確認無子節點（沒有其他節點的 parentid 等於本節點的 nodeid）
+  '''
+}

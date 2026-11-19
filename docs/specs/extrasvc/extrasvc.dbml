@@ -1,0 +1,78 @@
+// extrasvc 模組資料結構（本模組定案版本）
+
+Table extrasvc {
+  pk varchar(36) [pk, default: `uuid_generate_v7()`]
+  extrasvcid varchar(16) [not null, unique, note: '服務編號，IdNumSvc 自動編號 E+5碼']
+  name varchar(100) [not null, note: '加價服務名稱(手剪、剪指甲、SPA、刷牙、逾時費等)']
+  speciesuid varchar(36) [not null, note: '適用種類。建立後不可修改', ref: > species.pk]
+  status varchar(20) [not null, default: 'ACTIVE', note: '啟用=ACTIVE、停用=INACTIVE，只允許這兩個值']
+  ver integer [not null, default: 0]
+  createtime timestamp(6) [not null, default: `now()`]
+  updatetime timestamp(6)
+
+  indexes {
+    (speciesuid, name) [unique]
+  }
+
+  Note: '''
+    加價服務項目，以停用取代刪除（被 svcorder_item、appointment_item 引用）。逾時費也建在此（依體型計價，每小時單價）。
+    底下掛 extrasvc_price，隨主表一起存檔。種類停用不連動停用本表列。
+    extrasvcid 由後端新增時自動產生，修改時沿用原值，不接受前端傳入。
+    存檔時須檢查，違反回 400：
+    1. 修改時 speciesuid 不可變更
+    2. (speciesuid, name) 不可重複；訊息須指出已存在的項目
+    3. extrasvc_price 列須符合該表 Note 所列檢查；訊息須指出是哪一筆
+  '''
+}
+
+Table extrasvc_price {
+  pk varchar(36) [pk, default: `uuid_generate_v7()`]
+  extrasvcuid varchar(36) [not null, note: '所屬項目', ref: > extrasvc.pk]
+  sizeuid varchar(36) [note: '體型。有值代表依體型計價，查價時與 pet.sizeuid 直接比對；null 代表不分體型', ref: > species_size.pk]
+  coattypeuid varchar(36) [note: '毛質類型，僅少數項目需區分。null 代表不分毛質', ref: > species_coat.pk]
+  unit varchar(10) [note: '計價單位(MINUTE=分鐘、HOUR=小時、PART=部位)。null 代表固定價，不需數量']
+  unitqty decimal(5,1) [note: '一單位的量，如「10 分鐘 100 元」填 10、「每小時」填 1。unit 為 null 時必為 null']
+  price decimal(10,2) [not null, note: '一單位的建議底價']
+  createtime timestamp(6) [not null, default: `now()`]
+  updatetime timestamp(6)
+
+  indexes {
+    (extrasvcuid, sizeuid, coattypeuid) [unique, note: 'NULL 視為相同值（PostgreSQL NULLS NOT DISTINCT）']
+  }
+
+  Note: '''
+    加價服務定價分級，子表，隨主表一起存檔，可實體刪除（訂單明細已快照名稱與價格，不參照本表）。
+    計價方式由欄位推導：sizeuid 有值=依體型；unit 有值=依單位量計價；兩者可並存（狗逾時費：依體型、每小時）；皆空=固定價。
+    svcorder_item.qty 為「單位數」，小計 = price × qty（拆結 10 分鐘 100 元、做 20 分鐘 → qty=2；逾時不足一小時半價 → qty=0.5）。
+    區間報價(如情緒保定費 300~600)與貓緬因/挪威皮毛調理 250 這類品種差價，不建進定價表，走 svcorder_item 的 ADHOC。
+    查價：以毛孩的 sizeuid、coattypeuid 找符合的列（列的 sizeuid／coattypeuid 為 null 視為不限）；毛孩對應值為 null 或查無列時無建議價。
+    存檔時須檢查，違反回 400：
+    1. price 須 > 0；unit 只允許 MINUTE/HOUR/PART；unit 與 unitqty 須同為 null 或同不為 null，unitqty 須 > 0
+    2. sizeuid、coattypeuid 不為 null 時，所屬種類必須等於所屬 extrasvc.speciesuid（不檢查是否啟用）
+    3. 同一 extrasvcuid 下，所有列的 sizeuid 須全為 null 或全不為 null；coattypeuid、unit、unitqty 同理
+    4. 同一 extrasvcuid 下，(sizeuid, coattypeuid) 不可重複（含 null）
+  '''
+}
+
+Table species {
+  pk varchar(36) [pk]
+  speciesid varchar(4) [not null, unique]
+  name varchar(24) [not null]
+
+  Note: '唯讀摘要，完整定義見 docs/specs/species/species.dbml'
+}
+
+Table species_size {
+  pk varchar(36) [pk]
+  name varchar(24) [not null]
+  weightmin decimal(4,1) [not null]
+
+  Note: '唯讀摘要，完整定義見 docs/specs/species/species.dbml'
+}
+
+Table species_coat {
+  pk varchar(36) [pk]
+  name varchar(24) [not null]
+
+  Note: '唯讀摘要，完整定義見 docs/specs/species/species.dbml'
+}

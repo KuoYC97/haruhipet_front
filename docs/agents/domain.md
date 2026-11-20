@@ -14,7 +14,7 @@ Engineering skill 在探索這個 repo 時，如何讀取業務文件。
 單一 context（本專案屬此類）：
 
 ```
-haruhipet_angular/
+haruhipet_front/
 ├── CONTEXT.md
 ├── docs/adr/
 │   └── 0001-drop-notion-for-specs.md

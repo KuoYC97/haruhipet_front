@@ -25,5 +25,5 @@ HaruhiPet ERP（寵物美容／店務 ERP）前端，Angular Standalone 專案�
 
 ## 後端
 
-Spring Boot + Java，獨立 repo，本機路徑 `../../haruhipet_erp_backend`。
+Spring Boot + Java，獨立 repo，本機路徑 `../haruhipet_backend`。
 API 契約見後端 repo `docs/contracts/api-conventions.md`。

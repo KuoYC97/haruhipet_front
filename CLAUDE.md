@@ -8,7 +8,7 @@ HaruhiPet ERP（寵物美容/店務 ERP）。業務詞彙見 `CONTEXT.md`。
 
 **前端**（本 repo）：Angular Standalone 專案。透過 HttpOnly Cookie + JWT 與後端溝通，不在前端處理 Token。
 
-**後端**：Spring Boot + Java，獨立 repo，本機路徑 `../../haruhipet_erp_backend`。操作規則見「工具範圍」。
+**後端**：Spring Boot + Java，獨立 repo，本機路徑 `../haruhipet_backend`。操作規則見「工具範圍」。
 
 ## 索引
 

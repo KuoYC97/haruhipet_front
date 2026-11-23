@@ -1,6 +1,16 @@
 <app-layout>
   <app-query-bar top (add)="onAdd()" (searchClick)="fetchGridData()">
     <app-query-date end [(date)]="orderDate" (dateSelected)="fetchGridData()"></app-query-date>
+    <button
+      end
+      type="button"
+      data-testid="query-all"
+      mat-stroked-button
+      class="k-barbutton k-barbutton-inverse k-barbutton-narrow"
+      (click)="onAll()"
+    >
+      {{ 'common.all' | translate }}
+    </button>
   </app-query-bar>
 
   <app-query-grid

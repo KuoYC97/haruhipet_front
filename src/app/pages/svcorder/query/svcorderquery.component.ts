@@ -1,4 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { MatButtonModule } from '@angular/material/button';
+import { TranslateModule } from '@ngx-translate/core';
 import { ColDef, ValueFormatterParams } from 'ag-grid-community';
 import { QueryBarComponent } from '../../../shared/query/query-bar/query-bar';
 import { QueryDateComponent } from '../../../shared/query/query-date/query-date';
@@ -20,7 +22,14 @@ import { graphQlList } from '../../../core/services/graphql/graphql-page';
   selector: 'app-svcorderquery',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [QueryBarComponent, QueryDateComponent, QueryGridComponent, LayoutComponent],
+  imports: [
+    QueryBarComponent,
+    QueryDateComponent,
+    QueryGridComponent,
+    LayoutComponent,
+    MatButtonModule,
+    TranslateModule,
+  ],
   templateUrl: './svcorderquery.component.html',
 })
 export class SvcorderQueryComponent extends QuerySuper<SvcorderRow> {
@@ -47,6 +56,7 @@ export class SvcorderQueryComponent extends QuerySuper<SvcorderRow> {
       maxWidth: 110,
       valueGetter: (p) => (p.data ? svcorderStatusLabel(p.data.status, p.data.notifyTime) : ''),
     },
+    { field: 'orderDate', headerName: '服務日期', maxWidth: 130 },
     {
       field: 'createTime',
       headerName: '開單時間',
@@ -83,11 +93,22 @@ export class SvcorderQueryComponent extends QuerySuper<SvcorderRow> {
     },
   ];
 
-  /** 日期篩選，預設今天（svcorder.md D-1「搜尋」） */
+  /** 日期篩選，預設今天；空字串代表全部（svcorder.md D-1「搜尋」） */
   orderDate = signal(todayString());
 
+  protected override filterSignals() {
+    return { orderDate: this.orderDate };
+  }
+
+  /** 「全部」：清空日期並查詢 */
+  onAll() {
+    this.orderDate.set('');
+    this.fetchGridData();
+  }
+
   protected searchArgs(): Record<string, unknown> {
-    // 列出指定服務日期的全部訂單，含取消（svcorder.md D-1）
-    return { filters: [{ field: 'orderDate', op: 'EQ', value: this.orderDate() }] };
+    // 指定日期時列該日全部訂單（含取消）；日期為空字串時不篩選，列出全部（svcorder.md D-1）
+    const orderDate = this.orderDate();
+    return orderDate ? { filters: [{ field: 'orderDate', op: 'EQ', value: orderDate }] } : {};
   }
 }

@@ -15,11 +15,18 @@ ModuleRegistry.registerModules([AllCommunityModule]);
 describe('SvcorderQueryComponent', () => {
   let apollo: ApolloTestingController;
 
-  function setup() {
+  function setup(tab?: { path: string; backupdata?: unknown }) {
     TestBed.configureTestingModule({
       imports: [SvcorderQueryComponent, NoopAnimationsModule, TranslateModule.forRoot(), ApolloTestingModule],
       providers: [
-        { provide: TabService, useValue: { openedTabs: jest.fn().mockReturnValue([]), addTab: jest.fn() } },
+        {
+          provide: TabService,
+          useValue: {
+            openedTabs: jest.fn().mockReturnValue(tab ? [tab] : []),
+            addTab: jest.fn(),
+            updateTab: jest.fn(),
+          },
+        },
         { provide: Router, useValue: { url: '/svcorder/query', navigate: jest.fn() } },
         { provide: ActivatedRoute, useValue: { params: of({}), queryParams: of({}) } },
       ],
@@ -71,6 +78,37 @@ describe('SvcorderQueryComponent', () => {
     expect(fixture.componentInstance.orderDate()).toBe('2026-11-06');
     expect(variablesOfFirstPage(fixture.componentInstance)).toMatchObject({
       filters: [{ field: 'orderDate', op: 'EQ', value: '2026-11-06' }],
+    });
+  });
+
+  it('按「顯示全部」後，清空日期並以不帶篩選條件查詢（排序仍依開單時間）', () => {
+    const fixture = setup();
+    const all = fixture.nativeElement.querySelector('[data-testid="query-all"]') as HTMLButtonElement;
+    all.click();
+
+    fixture.detectChanges();
+    const dateInput = fixture.nativeElement.querySelector('input[type="date"]') as HTMLInputElement;
+    expect(fixture.componentInstance.orderDate()).toBe('');
+    expect(dateInput.value).toBe('');
+    const variables = variablesOfFirstPage(fixture.componentInstance);
+    expect(variables['filters']).toBeUndefined();
+    expect(variables['sort']).toEqual({ field: 'createTime', direction: 'ASC' });
+  });
+
+  it('頁籤保存了日期時，回到查詢頁沿用該日期（含「全部」的空字串）', () => {
+    const fixture = setup({ path: '/svcorder/query', backupdata: { orderDate: '' } });
+
+    expect(fixture.componentInstance.orderDate()).toBe('');
+    expect(variablesOfFirstPage(fixture.componentInstance)['filters']).toBeUndefined();
+  });
+
+  it('查詢時把目前日期存進頁籤', () => {
+    const fixture = setup({ path: '/svcorder/query' });
+    const tabService = TestBed.inject(TabService) as unknown as { updateTab: jest.Mock };
+    variablesOfFirstPage(fixture.componentInstance);
+
+    expect(tabService.updateTab).toHaveBeenCalledWith('/svcorder/query', {
+      backupdata: { orderDate: todayString() },
     });
   });
 });

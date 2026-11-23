@@ -10,7 +10,6 @@ import { ApolloTestingController, ApolloTestingModule } from 'apollo-angular/tes
 
 import { AdminQueryComponent } from './adminquery.component';
 import { TabService } from '../../../core/services/tab/tab.service';
-import { ADMINS_QUERY } from '../../../models/admin.graphql';
 import { AdminEntity } from '../../../models/admin.model';
 import { QueryBarComponent } from '../../../shared/query/query-bar/query-bar';
 import { GridPageRequest, QueryGridComponent } from '../../../shared/query/query-grid/query-grid';
@@ -29,7 +28,7 @@ describe('AdminQueryComponent', () => {
   /** 以目前表格的取資料函式要一段資料，回傳送出的 GraphQL 變數 */
   const fetchPage = (request: GridPageRequest) => {
     component.pageFetcher()?.(request).subscribe();
-    const op = apollo.expectOne(ADMINS_QUERY);
+    const op = apollo.expectOne(component['listConfig'].query);
     const variables = op.operation.variables;
     op.flush({ data: { admins: { __typename: 'AdminPage', total: 0, items: [] } } });
     return { variables };
@@ -100,7 +99,7 @@ describe('AdminQueryComponent', () => {
       const fetcher = component.pageFetcher();
       if (!fetcher) throw new Error('pageFetcher 應已建立');
       const page = firstValueFrom(fetcher(firstPage));
-      apollo.expectOne(ADMINS_QUERY).flush({
+      apollo.expectOne(component['listConfig'].query).flush({
         data: {
           admins: {
             __typename: 'AdminPage',

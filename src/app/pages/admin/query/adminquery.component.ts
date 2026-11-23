@@ -5,7 +5,7 @@ import { QueryGridComponent } from '../../../shared/query/query-grid/query-grid'
 import { QuerySuper } from '../../../core/super/query/query-super';
 import { LayoutComponent } from '../../../shared/layout/layout';
 import { AdminEntity, AdminStatus } from '../../../models/admin.model';
-import { ADMIN_LIST } from '../../../models/admin.graphql';
+import { graphQlList } from '../../../core/services/graphql/graphql-page';
 
 @Component({
   selector: 'app-adminquery',
@@ -16,7 +16,13 @@ import { ADMIN_LIST } from '../../../models/admin.graphql';
   styleUrl: './adminquery.component.scss',
 })
 export class AdminQueryComponent extends QuerySuper<AdminEntity> {
-  protected listConfig = ADMIN_LIST;
+  /** 管理員列表（GraphQL `admins`，不含密碼）。參數規則見後端 repo `docs/contracts/api-conventions.md` §5「列表查詢」。 */
+  protected listConfig = graphQlList({
+    field: 'admins',
+    fields: 'pk account name status',
+    sortable: ['name', 'account', 'status'],
+    params: { keyword: 'String', includeInactive: 'Boolean! = false' },
+  });
 
   keyword = signal('');
 

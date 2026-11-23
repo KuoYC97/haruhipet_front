@@ -86,5 +86,5 @@ A 背景/需求 → B 資料結構（討論出欄位/型別/關聯/約束，產�
   - **D-3 下拉選單彈窗**：**不適用時整個省略**（連標題都不寫）。沿用既有 Dialog 只寫「沿用 XxxDialog，見其 JSDoc `@example`」，不指向其他模組的 spec.md（JSDoc 隨程式碼存在，不會因文件重整而失聯）。新建 Dialog 才寫完整的「用途｜Grid 顯示欄位｜操作行為」，完成後移交給該元件的 JSDoc（見 `.claude/rules/coding-standards.md`）。
 - **E. 後端 API 契約** — **只寫本模組特有的部分**：路徑慣例、`/delete` 回純文字、status code 語意等通則在後端 repo `docs/contracts/api-conventions.md`，需要時指過去。本模組特有的通常是三類：`GET /create` 的預設值、GraphQL 列表查詢的特殊要求（`keyword` 比對哪些欄位、未給 `sort` 時的預設排序、下拉或選單用的不分頁查詢）、`/save` 的標題欄位。
   - **標題欄位**：`/save` 的 response 必含 `pk` 與標題欄位（`EditSuper` 拿它更新分頁標題），預設 `name`。`menu`／`petsize`／`homevisit`／`varietyfee` 這類表沒有 `name`，在 E 區寫明改用哪一欄，查詢頁與編輯頁元件皆覆寫 `titleField`（`QuerySuper`／`EditSuper` 各有一份；例：`menu` 用 `label`）。
-  - **後端補不了這一區**（規格書在前端 repo、後端唯讀）：待確認項目要嘛在前端 session 直接查閱後端程式碼確認，要嘛登記到後端 repo `docs/backend-todo.md` 等答案，不要寫「由後端補齊」然後永遠留白。
+  - **後端補不了這一區**（規格書在前端 repo）：待確認項目直接查閱後端程式碼確認，必要時登記到後端 repo `docs/backend-todo.md` 等答案，不要寫「由後端補齊」然後永遠留白。
 - **F. 待確認事項總表** — 彙總 C/D/E 的待確認項目，格式為「問題 — 使用者回覆：答案」。

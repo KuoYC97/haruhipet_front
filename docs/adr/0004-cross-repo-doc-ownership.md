@@ -19,8 +19,8 @@
 **兩個配套規則**：
 
 1. **session 分工**：各 repo 各自開 session，不做跨 repo 單一 session。兩個 repo 的上層目錄不是 git repo，在那裡開 session 兩邊的 `CLAUDE.md` 都不會載入，要放根層索引就得放進無法版控的目錄；兩個 repo 也有各自的 GitLab remote 與 CI，commit 本來就不可能跨 repo。
-2. **todo 清單的雙向寫入例外**：兩邊 session 對對方 repo 皆唯讀，但前端 session **可新增、修改、刪除後端 `docs/backend-todo.md` 的條目**，後端 session **可新增、修改、刪除前端 `docs/frontend-todo.md` 的條目**，程式碼與其餘文件一律不碰。沒有這個例外，「一方發現另一方的問題」就得靠人工轉貼，流程會斷。
+2. **todo 清單雙向登記**：前端 session 發現的後端問題登記在後端 `docs/backend-todo.md`，後端 session 發現的前端問題登記在前端 `docs/frontend-todo.md`。沒有這個管道，「一方發現另一方的問題」就得靠人工轉貼，流程會斷。
 
 **為什麼不複製兩份**：兩個 repo 沒有共同父 repo，複製只能靠人工同步。而最需要雙邊一致的正是 `ADR 0003`——那份文件自己就記載了「前端路由 `basic` 與後端 `@RequestMapping("/basicsvc")` 對不起來，導致整個模組 API 從一開始就 404」。讓它分歧是最壞的情況。因此一律單邊 SSOT ＋ 另一邊放指標。
 
-**代價，都接受**：後端 session 讀命名規則與 DBML 要跨 repo（相對路徑假設兩個 repo 並列，讀不到就問使用者）；todo 清單有一條雙向的例外，打破「唯讀」的乾淨性。換來的是每份文件只有一個權威位置，且待辦與修復它的 commit 落在同一個 repo。
+**代價，都接受**：後端 session 讀命名規則與 DBML 要跨 repo（相對路徑假設兩個 repo 並列，讀不到就問使用者）；todo 清單是雙向登記，兩邊都會有對方的條目。換來的是每份文件只有一個權威位置，且待辦與修復它的 commit 落在同一個 repo。

@@ -61,7 +61,3 @@ Spec 區塊定義、寫作規則（各區塊要放什麼、D-2 欄位表固定�
    - **業務邏輯部分**：依 `.claude/rules/testing-qa.md` 的 TDD 折衷規則判斷是否改走 `/tdd`；CRUD 頁面骨架維持這裡一次性產出。
 4. 全部檔案處理完成後，依 `.claude/rules/testing-qa.md` 的驗證規則確認通過，接著用 `/code-review` 審查這次改動。將結果回報給使用者，**停在這裡，不自動 commit**。
 5. 任一步驟遇到規格缺口或衝突（Spec 與現有程式碼衝突、找不到對應規則）時，依 `CLAUDE.md`「衝突處理」直接詢問使用者。
-
-## 邊界規則
-
-產碼過程中撞到後端問題（API 行為異常、資料格式不符、DBML 缺失）時，依 `CLAUDE.md`「工具範圍」ADR 0004 處理——記進後端 repo `docs/backend-todo.md` 即止，不自行修補、不繼續深究。

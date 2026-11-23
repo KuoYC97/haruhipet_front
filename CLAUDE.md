@@ -8,7 +8,7 @@ HaruhiPet ERP（寵物美容/店務 ERP）。業務詞彙見 `CONTEXT.md`。
 
 **前端**（本 repo）：Angular Standalone 專案。透過 HttpOnly Cookie + JWT 與後端溝通，不在前端處理 Token。
 
-**後端**：Spring Boot + Java，獨立 repo，本機路徑 `../haruhipet_backend`。操作規則見「工具範圍」。
+**後端**：Spring Boot + Java，獨立 repo，本機路徑 `../haruhipet_backend`。
 
 ## 索引
 
@@ -24,14 +24,14 @@ HaruhiPet ERP（寵物美容/店務 ERP）。業務詞彙見 `CONTEXT.md`。
 | 重大決策紀錄（ADR） | `docs/adr/` |
 | 業務文件讀法（探索前先讀哪些、用詞不漂移） | `docs/agents/domain.md` |
 | 後端待辦清單（前端發現的後端問題） | 後端 repo `docs/backend-todo.md` |
-| 前後端 API 契約（路徑慣例／status 語意／認證機制） | 後端 repo `docs/contracts/api-conventions.md`（唯讀參照） |
+| 前後端 API 契約（路徑慣例／status 語意／認證機制） | 後端 repo `docs/contracts/api-conventions.md` |
 | 前端待辦清單（既有技術債、本版不含） | `docs/frontend-todo.md` |
 | 模組規格文件與 DBML（寫法見 `spec-format.md`） | `docs/specs/{module}/{module}.md`、`docs/specs/{module}/{module}.dbml` |
 | Spec → 前端程式碼產出規則（含 Spec-元件對應表） | `.claude/rules/frontend-develop.md` |
 
 ## 開發迴圈與 Skill 組合
 
-**核心迴圈**：`grilling` 補規格缺口 → 依規模分流產出規格（門檻見「任務編排」）→ 開發 → `/code-review`。各階段用什麼見下表；後端範疇問題見「工具範圍」。
+**核心迴圈**：`grilling` 補規格缺口 → 依規模分流產出規格（門檻見「任務編排」）→ 開發 → `/code-review`。各階段用什麼見下表。
 
 下表的 skill 除了標「**限手動**」的，AI 都會在判斷情境符合時自動載入。標「限手動」者其 `SKILL.md` 設了 `disable-model-invocation: true`，**AI 無法主動觸發，只有使用者打斜線指令才會載入**——需要它的時候要自己喊。
 
@@ -49,12 +49,6 @@ HaruhiPet ERP（寵物美容/店務 ERP）。業務詞彙見 `CONTEXT.md`。
 
 ## 工具範圍
 
-- **後端邊界**（[ADR 0004](docs/adr/0004-cross-repo-doc-ownership.md)）：
-  - **讀**：鼓勵查閱後端程式碼與 API 契約（見索引表）核對實際行為——不確定就去讀，不猜測。
-  - **寫**：僅 `docs/backend-todo.md` 可新增、修改、刪除條目（記錄規則見該檔案開頭）；其餘後端檔案一律不動。
-  - **止**：後端問題（API 異常、格式不符、缺 Entity/資料表）記進該檔即結束，不深究、不自行修補；修復由後端 session 處理。
-- **後端 session 的寫入例外**：後端 session 對本 repo 唯讀，唯一例外是可新增、修改、刪除 `docs/frontend-todo.md` 的條目（記錄規則見該檔案開頭）；程式碼與其餘文件一律不動。
-- **檔案操作**：僅操作本專案內的檔案，唯一例外見上。
 - **指令執行**：`package.json` 既有 scripts 可直接執行；刪除檔案等破壞性操作需先確認；`git push` 一律不由 AI 執行。
 
 ## 衝突處理

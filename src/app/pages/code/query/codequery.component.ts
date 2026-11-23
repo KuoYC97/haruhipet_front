@@ -42,6 +42,10 @@ export class CodeQueryComponent extends QuerySuper<CodeEntity> {
     this.fetchGridData();
   }
 
+  protected override filterSignals() {
+    return { includeInactive: this.includeInactive };
+  }
+
   protected searchArgs(): Record<string, unknown> {
     return { includeInactive: this.includeInactive() };
   }

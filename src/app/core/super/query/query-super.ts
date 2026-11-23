@@ -1,10 +1,21 @@
-import { Directive, OnInit, computed, inject, signal } from '@angular/core';
+import { Directive, OnInit, WritableSignal, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Apollo } from 'apollo-angular';
 import { ColDef } from 'ag-grid-community';
 import { TabService, TabItem } from '../../services/tab/tab.service';
 import { GraphQlListConfig, graphQlPageFetcher, serverSortableColDefs } from '../../services/graphql/graphql-page';
 import { GridPageFetcher } from '../../../shared/query/query-grid/query-grid';
+
+type FilterSignal = WritableSignal<string> | WritableSignal<boolean>;
+
+/** signal 目前值為字串（型別不符的保存值會被忽略，如欄位型別改過） */
+function isStringSignal(sig: FilterSignal): sig is WritableSignal<string> {
+  return typeof sig() === 'string';
+}
+
+function isBooleanSignal(sig: FilterSignal): sig is WritableSignal<boolean> {
+  return typeof sig() === 'boolean';
+}
 
 /**
  * 查詢頁面基礎抽象類別 (QuerySuper)
@@ -65,8 +76,34 @@ export abstract class QuerySuper<T extends { pk?: string }> implements OnInit {
   /** 目前的篩選條件，作為查詢參數（不含 page、size、sort） */
   protected abstract searchArgs(): Record<string, unknown>;
 
+  /**
+   * 登記要跨頁籤保存的篩選條件（key 為保存名稱）。切到編輯頁籤再回來，查詢頁元件會重建，
+   * 登記過的 signal 會還原成離開前最後一次查詢的值（只保存按搜尋當下的值，輸入了但未搜尋的不保存）。沒有篩選條件的頁面不用覆寫。
+   */
+  protected filterSignals(): Record<string, FilterSignal> {
+    return {};
+  }
+
+  private saveFilters() {
+    const tab = this.currentTab;
+    const entries = Object.entries(this.filterSignals());
+    if (!tab || entries.length === 0) return;
+    this.tabService.updateTab(tab.path, { backupdata: Object.fromEntries(entries.map(([k, sig]) => [k, sig()])) });
+  }
+
+  private restoreFilters() {
+    const saved = this.currentTab?.backupdata;
+    if (typeof saved !== 'object' || saved === null) return;
+    for (const [key, sig] of Object.entries(this.filterSignals())) {
+      const value: unknown = Reflect.get(saved, key);
+      if (typeof value === 'string' && isStringSignal(sig)) sig.set(value);
+      else if (typeof value === 'boolean' && isBooleanSignal(sig)) sig.set(value);
+    }
+  }
+
   /** 依目前的查詢條件重新取得表格資料（按搜尋時呼叫） */
   fetchGridData() {
+    this.saveFilters();
     this.pageFetcher.set(graphQlPageFetcher<T>(this.apollo, this.listConfig, this.searchArgs()));
   }
 
@@ -114,6 +151,7 @@ export abstract class QuerySuper<T extends { pk?: string }> implements OnInit {
   }
 
   ngOnInit() {
+    this.restoreFilters();
     this.fetchGridData();
   }
 }

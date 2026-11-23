@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router, ActivatedRoute } from '@angular/router';
 import { gql } from 'apollo-angular';
@@ -215,6 +215,74 @@ describe('QuerySuper', () => {
       labelComponent.onRowDoubleClicked(mockRowData);
 
       expect(mockTabService.addTab).toHaveBeenCalledWith(expect.objectContaining({ label: 'Test Title(選單管理)' }));
+    });
+  });
+});
+
+describe('QuerySuper 篩選條件跨頁籤保存', () => {
+  @Component({ template: '' })
+  class FilterQueryComponent extends QuerySuper<TestRow> {
+    colDefs: ColDef[] = [{ field: 'name' }];
+    protected listConfig = TEST_LIST;
+    keyword = signal('');
+    includeInactive = signal(false);
+    protected searchArgs() {
+      return { keyword: this.keyword(), includeInactive: this.includeInactive() };
+    }
+    protected override filterSignals() {
+      return { keyword: this.keyword, includeInactive: this.includeInactive };
+    }
+  }
+
+  function setup(backupdata?: unknown) {
+    const updateTab = jest.fn();
+    TestBed.configureTestingModule({
+      imports: [FilterQueryComponent, ApolloTestingModule],
+      providers: [
+        {
+          provide: TabService,
+          useValue: {
+            openedTabs: jest.fn().mockReturnValue([{ path: '/test-base', label: 't', backupdata }]),
+            updateTab,
+          },
+        },
+        { provide: Router, useValue: { url: '/test-base', navigate: jest.fn() } },
+        { provide: ActivatedRoute, useValue: {} },
+      ],
+    });
+    const fixture = TestBed.createComponent(FilterQueryComponent);
+    fixture.detectChanges();
+    return { component: fixture.componentInstance, updateTab };
+  }
+
+  it('頁籤有保存值時，初始化還原字串與布林篩選', () => {
+    const { component } = setup({ keyword: '小花', includeInactive: true });
+
+    expect(component.keyword()).toBe('小花');
+    expect(component.includeInactive()).toBe(true);
+  });
+
+  it('保存值型別與 signal 不符時忽略，維持預設值', () => {
+    const { component } = setup({ keyword: 123, includeInactive: 'true' });
+
+    expect(component.keyword()).toBe('');
+    expect(component.includeInactive()).toBe(false);
+  });
+
+  it('頁籤沒有保存值時維持預設值', () => {
+    const { component } = setup();
+
+    expect(component.keyword()).toBe('');
+    expect(component.includeInactive()).toBe(false);
+  });
+
+  it('查詢時把目前篩選值存進頁籤', () => {
+    const { component, updateTab } = setup();
+    component.keyword.set('阿福');
+    component.fetchGridData();
+
+    expect(updateTab).toHaveBeenLastCalledWith('/test-base', {
+      backupdata: { keyword: '阿福', includeInactive: false },
     });
   });
 });

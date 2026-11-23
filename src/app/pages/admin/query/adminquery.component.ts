@@ -44,6 +44,10 @@ export class AdminQueryComponent extends QuerySuper<AdminEntity> {
     this.fetchGridData();
   }
 
+  protected override filterSignals() {
+    return { keyword: this.keyword, includeInactive: this.includeInactive };
+  }
+
   protected searchArgs(): Record<string, unknown> {
     return { keyword: this.keyword().trim() || null, includeInactive: this.includeInactive() };
   }

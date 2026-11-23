@@ -25,7 +25,7 @@ describe('SpeciesQueryComponent', () => {
   let component: SpeciesQueryComponent;
   let fixture: ComponentFixture<SpeciesQueryComponent>;
   let apollo: ApolloTestingController;
-  let mockTabService: { openedTabs: jest.Mock; addTab: jest.Mock };
+  let mockTabService: { openedTabs: jest.Mock; addTab: jest.Mock; updateTab: jest.Mock };
   let mockRouter: { url: string; navigate: jest.Mock };
 
   const rows: SpeciesEntity[] = [{ pk: 'p1', speciesId: 'DOG', name: '狗', status: 'ACTIVE' }];
@@ -34,6 +34,7 @@ describe('SpeciesQueryComponent', () => {
     mockTabService = {
       openedTabs: jest.fn().mockReturnValue([{ path: '/species/query', label: '種類查詢' }]),
       addTab: jest.fn(),
+      updateTab: jest.fn(),
     };
     mockRouter = { url: '/species/query?mode=q', navigate: jest.fn() };
 

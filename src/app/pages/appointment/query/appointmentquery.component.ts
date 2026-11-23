@@ -85,6 +85,10 @@ export class AppointmentQueryComponent extends QuerySuper<AppointmentEntity> {
     this.fetchGridData();
   }
 
+  protected override filterSignals() {
+    return { apptDate: this.apptDate };
+  }
+
   protected searchArgs(): Record<string, unknown> {
     // 指定日期時只列該日預約；日期為空字串時不篩選，列出全部（appointment.md D-1）
     const apptDate = this.apptDate();

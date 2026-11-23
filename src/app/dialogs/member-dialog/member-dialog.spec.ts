@@ -1,10 +1,10 @@
 import { TestBed } from '@angular/core/testing';
+import { print } from 'graphql';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { AllCommunityModule, ModuleRegistry } from 'ag-grid-community';
 import { ApolloTestingController, ApolloTestingModule } from 'apollo-angular/testing';
 import { MemberDialogComponent } from './member-dialog';
-import { MEMBERS_QUERY } from '../../models/member.graphql';
 
 ModuleRegistry.registerModules([AllCommunityModule]);
 
@@ -28,7 +28,7 @@ describe('MemberDialogComponent', () => {
   /** 以目前表格的取資料函式要第 1 段資料，回傳送出的 GraphQL 變數 */
   function variablesOfFirstPage(dialog: MemberDialogComponent) {
     dialog.pageFetcher()?.({ page: 0, size: 100, sort: null }).subscribe();
-    const op = apollo.expectOne(MEMBERS_QUERY);
+    const op = apollo.expectOne(dialog['listConfig'].query);
     op.flush({ data: { members: { __typename: 'MemberPage', total: 0, items: [] } } });
     return op.operation.variables;
   }
@@ -82,8 +82,22 @@ describe('MemberDialogComponent', () => {
     dialog
       .pageFetcher()?.({ page: 0, size: 100, sort: { colId: 'memberId', direction: 'asc' } })
       .subscribe();
-    const op = apollo.expectOne(MEMBERS_QUERY);
+    const op = apollo.expectOne(dialog['listConfig'].query);
     expect(op.operation.variables['sort']).toEqual({ field: 'memberId', direction: 'ASC' });
     op.flush({ data: { members: { __typename: 'MemberPage', total: 0, items: [] } } });
+  });
+
+  it('查詢宣告並傳入該模組的參數，並取回 members 的欄位', () => {
+    const { dialog } = setup();
+    // print 對長參數列會換行並省略逗號，比對時忽略空白與逗號
+    const text = print(dialog['listConfig'].query).replace(/[\s,]/g, '');
+
+    expect(text).toContain(
+      '$keyword:String$includeInactive:Boolean!=false$filters:[ListFilter!]$sort:ListSort$page:Int!$size:Int!',
+    );
+    expect(text).toContain(
+      'members(keyword:$keywordincludeInactive:$includeInactivefilters:$filterssort:$sortpage:$pagesize:$size)',
+    );
+    expect(text).toContain('items{pkmemberIdnamemobilePhonephonestatus}');
   });
 });

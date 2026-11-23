@@ -5,7 +5,7 @@ import { QuerySuper } from '../../../core/super/query/query-super';
 import { ColDef, ValueFormatterParams } from 'ag-grid-community';
 import { LayoutComponent } from '../../../shared/layout/layout';
 import { MemberEntity, MemberStatus } from '../../../models/member.model';
-import { MEMBER_LIST } from '../../../models/member.graphql';
+import { graphQlList } from '../../../core/services/graphql/graphql-page';
 
 @Component({
   selector: 'app-memberquery',
@@ -16,7 +16,13 @@ import { MEMBER_LIST } from '../../../models/member.graphql';
   styleUrl: './memberquery.component.scss',
 })
 export class MemberQueryComponent extends QuerySuper<MemberEntity> {
-  protected listConfig = MEMBER_LIST;
+  /** 會員查詢頁（GraphQL `members`，後端分頁）。參數規則見後端 repo `docs/contracts/api-conventions.md` §5「列表查詢」。 */
+  protected listConfig = graphQlList({
+    field: 'members',
+    fields: 'pk memberId name mobilePhone phone status',
+    sortable: ['status', 'memberId', 'name', 'mobilePhone'],
+    params: { keyword: 'String', includeInactive: 'Boolean! = false' },
+  });
 
   keyword = signal('');
 

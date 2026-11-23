@@ -7,7 +7,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { ColDef } from 'ag-grid-community';
 import { QueryGridComponent } from '../../shared/query/query-grid/query-grid';
 import { ExtrasvcEntity } from '../../models/extrasvc.model';
-import { EXTRASVC_LIST } from '../../models/extrasvc.graphql';
+import { graphQlList } from '../../core/services/graphql/graphql-page';
 import { ListDialogBase } from '../list-dialog-base';
 
 /** 由 `app-input-popup` 的 `dlgData` 傳入 */
@@ -42,7 +42,7 @@ interface ExtrasvcDialogData {
  *
  * ```typescript
  * extrasvcDialog = ExtrasvcDialogComponent;
- * // 回傳選取的加價服務（欄位見 models/extrasvc.graphql.ts 的 EXTRASVCS_QUERY），取消回傳 null
+ * // 回傳選取的加價服務（欄位見本元件 listConfig 的 fields），取消回傳 null
  * ```
  */
 @Component({
@@ -58,7 +58,17 @@ export class ExtrasvcDialogComponent extends ListDialogBase<ExtrasvcEntity> {
 
   title = this.data?.title || '加價服務查詢';
   placeholder = '請輸入編號或名稱搜尋…';
-  protected listConfig = EXTRASVC_LIST;
+  /**
+   * 加價服務開窗的列表（GraphQL `extrasvcs`）。參數規則見後端 repo `docs/contracts/api-conventions.md` §5「列表查詢」。
+   *
+   * 開窗選取後各編輯頁讀取 `pk`、`name`、`speciesUid`（`AppointmentSvcRef`、`SvcorderSvcRef`），增減欄位前先確認那兩處。
+   */
+  protected listConfig = graphQlList({
+    field: 'extrasvcs',
+    fields: 'pk extrasvcId name speciesUid status species { pk name }',
+    sortable: ['status', 'extrasvcId', 'name', 'species.name'],
+    params: { keyword: 'String', includeInactive: 'Boolean! = false' },
+  });
 
   colDefs: ColDef<ExtrasvcEntity>[] = [
     { field: 'extrasvcId', headerName: '編號', minWidth: 100 },

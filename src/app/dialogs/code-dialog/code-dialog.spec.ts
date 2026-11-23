@@ -1,10 +1,10 @@
 import { TestBed } from '@angular/core/testing';
+import { print } from 'graphql';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { AllCommunityModule, ModuleRegistry } from 'ag-grid-community';
 import { ApolloTestingController, ApolloTestingModule } from 'apollo-angular/testing';
 import { CodeDialogComponent } from './code-dialog';
-import { CODE_ITEMS_QUERY } from '../../models/code.graphql';
 
 ModuleRegistry.registerModules([AllCommunityModule]);
 
@@ -28,7 +28,7 @@ describe('CodeDialogComponent', () => {
   /** 以目前表格的取資料函式要第 1 段資料，回傳送出的 GraphQL 變數 */
   function variablesOfFirstPage(dialog: CodeDialogComponent) {
     dialog.pageFetcher()?.({ page: 0, size: 100, sort: null }).subscribe();
-    const op = apollo.expectOne(CODE_ITEMS_QUERY);
+    const op = apollo.expectOne(dialog['listConfig'].query);
     op.flush({ data: { codeItems: { __typename: 'CodeItemPage', total: 0, items: [] } } });
     return op.operation.variables;
   }
@@ -53,5 +53,15 @@ describe('CodeDialogComponent', () => {
     input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
 
     expect(variablesOfFirstPage(dialog)).toMatchObject({ codeId: 'D001', keyword: '長' });
+  });
+
+  it('查詢宣告並傳入該模組的參數，並取回 codeItems 的欄位', () => {
+    const { dialog } = setup(null);
+    // print 對長參數列會換行並省略逗號，比對時忽略空白與逗號
+    const text = print(dialog['listConfig'].query).replace(/[\s,]/g, '');
+
+    expect(text).toContain('$codeId:String!$keyword:String$sort:ListSort$page:Int!$size:Int!');
+    expect(text).toContain('codeItems(codeId:$codeIdkeyword:$keywordsort:$sortpage:$pagesize:$size)');
+    expect(text).toContain('items{pkcodeItemIdnameseqstatus}');
   });
 });

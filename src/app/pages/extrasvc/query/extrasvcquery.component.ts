@@ -5,7 +5,7 @@ import { QueryGridComponent } from '../../../shared/query/query-grid/query-grid'
 import { QuerySuper } from '../../../core/super/query/query-super';
 import { LayoutComponent } from '../../../shared/layout/layout';
 import { ExtrasvcEntity, ExtrasvcStatus } from '../../../models/extrasvc.model';
-import { EXTRASVC_LIST } from '../../../models/extrasvc.graphql';
+import { graphQlList } from '../../../core/services/graphql/graphql-page';
 
 @Component({
   selector: 'app-extrasvcquery',
@@ -16,7 +16,13 @@ import { EXTRASVC_LIST } from '../../../models/extrasvc.graphql';
   styleUrl: './extrasvcquery.component.scss',
 })
 export class ExtrasvcQueryComponent extends QuerySuper<ExtrasvcEntity> {
-  protected listConfig = EXTRASVC_LIST;
+  /** 加價服務查詢頁（GraphQL `extrasvcs`，後端分頁）。參數規則見後端 repo `docs/contracts/api-conventions.md` §5「列表查詢」。 */
+  protected listConfig = graphQlList({
+    field: 'extrasvcs',
+    fields: 'pk extrasvcId name speciesUid status species { pk name }',
+    sortable: ['status', 'extrasvcId', 'name', 'species.name'],
+    params: { keyword: 'String', includeInactive: 'Boolean! = false' },
+  });
 
   colDefs: ColDef<ExtrasvcEntity>[] = [
     {

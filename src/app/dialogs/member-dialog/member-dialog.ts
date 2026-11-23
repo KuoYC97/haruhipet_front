@@ -7,7 +7,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { ColDef } from 'ag-grid-community';
 import { QueryGridComponent } from '../../shared/query/query-grid/query-grid';
 import { MemberEntity } from '../../models/member.model';
-import { MEMBER_LIST } from '../../models/member.graphql';
+import { graphQlList } from '../../core/services/graphql/graphql-page';
 import { ListDialogBase } from '../list-dialog-base';
 
 interface MemberDialogData {
@@ -38,7 +38,7 @@ interface MemberDialogData {
  *
  * ```typescript
  * memberDialog = MemberDialogComponent;
- * // 回傳選取的會員（欄位見 models/member.graphql.ts 的 MEMBERS_QUERY），取消回傳 null
+ * // 回傳選取的會員（欄位見本元件 listConfig 的 fields），取消回傳 null
  * const selected: MemberEntity = { pk: '...', memberId: 'M00001', name: '王小明', mobilePhone: '0912345678', status: 'ACTIVE' };
  * ```
  */
@@ -55,7 +55,13 @@ export class MemberDialogComponent extends ListDialogBase<MemberEntity> {
 
   title = this.data?.title || '會員查詢';
   placeholder = '請輸入會員編號、姓名或電話搜尋…';
-  protected listConfig = MEMBER_LIST;
+  /** 會員開窗的列表（GraphQL `members`）。參數規則見後端 repo `docs/contracts/api-conventions.md` §5「列表查詢」。 */
+  protected listConfig = graphQlList({
+    field: 'members',
+    fields: 'pk memberId name mobilePhone phone status',
+    sortable: ['status', 'memberId', 'name', 'mobilePhone'],
+    params: { keyword: 'String', includeInactive: 'Boolean! = false' },
+  });
 
   colDefs: ColDef<MemberEntity>[] = [
     { field: 'memberId', headerName: '會員編號', minWidth: 80 },

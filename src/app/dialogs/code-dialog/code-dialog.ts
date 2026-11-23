@@ -7,7 +7,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { ColDef } from 'ag-grid-community';
 import { QueryGridComponent } from '../../shared/query/query-grid/query-grid';
 import { CodeItemEntity } from '../../models/code.model';
-import { CODE_ITEM_LIST } from '../../models/code.graphql';
+import { graphQlList } from '../../core/services/graphql/graphql-page';
 import { ListDialogBase } from '../list-dialog-base';
 
 /** 由 `app-input-popup` 透過 MatDialog 的 `data` 傳入 */
@@ -59,7 +59,14 @@ export class CodeDialogComponent extends ListDialogBase<CodeItemEntity> {
 
   title = this.data?.title || '代碼查詢';
   placeholder = '請輸入編號或名稱搜尋…';
-  protected listConfig = CODE_ITEM_LIST;
+  /** 選代碼開窗（GraphQL `codeItems`）：`codeId` 類別底下啟用的明細，類別停用或不存在時為空。 */
+  protected listConfig = graphQlList({
+    field: 'codeItems',
+    fields: 'pk codeItemId name seq status',
+    sortable: ['codeItemId', 'name', 'seq'],
+    params: { codeId: 'String!', keyword: 'String' },
+    filters: false,
+  });
 
   colDefs: ColDef<CodeItemEntity>[] = [
     { field: 'codeItemId', headerName: '編號', minWidth: 80 },

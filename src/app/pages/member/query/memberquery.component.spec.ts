@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { print } from 'graphql';
 import { By } from '@angular/platform-browser';
 import { Router, ActivatedRoute } from '@angular/router';
 import { firstValueFrom, of } from 'rxjs';
@@ -10,7 +11,6 @@ import { ApolloTestingController, ApolloTestingModule } from 'apollo-angular/tes
 
 import { MemberQueryComponent } from './memberquery.component';
 import { TabService } from '../../../core/services/tab/tab.service';
-import { MEMBERS_QUERY } from '../../../models/member.graphql';
 import { MemberEntity } from '../../../models/member.model';
 import { QueryBarComponent } from '../../../shared/query/query-bar/query-bar';
 import { GridPageRequest, QueryGridComponent } from '../../../shared/query/query-grid/query-grid';
@@ -29,7 +29,7 @@ describe('MemberQueryComponent', () => {
   /** 以目前表格的取資料函式要一段資料，回傳送出的 GraphQL 變數 */
   const fetchPage = (request: GridPageRequest) => {
     component.pageFetcher()?.(request).subscribe();
-    const op = apollo.expectOne(MEMBERS_QUERY);
+    const op = apollo.expectOne(component['listConfig'].query);
     const variables = op.operation.variables;
     op.flush({ data: { members: { __typename: 'MemberPage', total: 0, items: [] } } });
     return { variables };
@@ -100,7 +100,7 @@ describe('MemberQueryComponent', () => {
       const fetcher = component.pageFetcher();
       if (!fetcher) throw new Error('pageFetcher 應已建立');
       const page = firstValueFrom(fetcher(firstPage));
-      apollo.expectOne(MEMBERS_QUERY).flush({
+      apollo.expectOne(component['listConfig'].query).flush({
         data: {
           members: {
             __typename: 'MemberPage',
@@ -196,5 +196,18 @@ describe('MemberQueryComponent', () => {
       expect(component.pageFetcher()).not.toBe(before);
       expect(fetchPage(firstPage).variables).toMatchObject({ includeInactive: true });
     });
+  });
+
+  it('查詢宣告並傳入該模組的參數，並取回 members 的欄位', () => {
+    // print 對長參數列會換行並省略逗號，比對時忽略空白與逗號
+    const text = print(component['listConfig'].query).replace(/[\s,]/g, '');
+
+    expect(text).toContain(
+      '$keyword:String$includeInactive:Boolean!=false$filters:[ListFilter!]$sort:ListSort$page:Int!$size:Int!',
+    );
+    expect(text).toContain(
+      'members(keyword:$keywordincludeInactive:$includeInactivefilters:$filterssort:$sortpage:$pagesize:$size)',
+    );
+    expect(text).toContain('items{pkmemberIdnamemobilePhonephonestatus}');
   });
 });

@@ -5,7 +5,7 @@ import { QueryGridComponent } from '../../../shared/query/query-grid/query-grid'
 import { QuerySuper } from '../../../core/super/query/query-super';
 import { LayoutComponent } from '../../../shared/layout/layout';
 import { CodeEntity, CodeStatus } from '../../../models/code.model';
-import { CODE_LIST } from '../../../models/code.graphql';
+import { graphQlList } from '../../../core/services/graphql/graphql-page';
 
 @Component({
   selector: 'app-codequery',
@@ -16,7 +16,13 @@ import { CODE_LIST } from '../../../models/code.graphql';
   styleUrl: './codequery.component.scss',
 })
 export class CodeQueryComponent extends QuerySuper<CodeEntity> {
-  protected listConfig = CODE_LIST;
+  /** 共用代碼類別列表（GraphQL `codes`）。參數規則見後端 repo `docs/contracts/api-conventions.md` §5「列表查詢」。 */
+  protected listConfig = graphQlList({
+    field: 'codes',
+    fields: 'pk codeId name status',
+    sortable: ['status', 'codeId', 'name'],
+    params: { keyword: 'String', includeInactive: 'Boolean! = false' },
+  });
 
   colDefs: ColDef<CodeEntity>[] = [
     {

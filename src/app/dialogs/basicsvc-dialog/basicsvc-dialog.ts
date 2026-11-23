@@ -7,7 +7,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { ColDef } from 'ag-grid-community';
 import { QueryGridComponent } from '../../shared/query/query-grid/query-grid';
 import { BasicsvcEntity } from '../../models/basicsvc.model';
-import { BASICSVC_LIST } from '../../models/basicsvc.graphql';
+import { graphQlList } from '../../core/services/graphql/graphql-page';
 import { ListDialogBase } from '../list-dialog-base';
 
 /** 由 `app-input-popup` 的 `dlgData` 傳入 */
@@ -42,7 +42,7 @@ interface BasicsvcDialogData {
  *
  * ```typescript
  * basicsvcDialog = BasicsvcDialogComponent;
- * // 回傳選取的基本服務（欄位見 models/basicsvc.graphql.ts 的 BASICSVCS_QUERY），取消回傳 null
+ * // 回傳選取的基本服務（欄位見本元件 listConfig 的 fields），取消回傳 null
  * ```
  */
 @Component({
@@ -58,7 +58,17 @@ export class BasicsvcDialogComponent extends ListDialogBase<BasicsvcEntity> {
 
   title = this.data?.title || '基本服務查詢';
   placeholder = '請輸入編號或名稱搜尋…';
-  protected listConfig = BASICSVC_LIST;
+  /**
+   * 基本服務開窗的列表（GraphQL `basicsvcs`）。參數規則見後端 repo `docs/contracts/api-conventions.md` §5「列表查詢」。
+   *
+   * 開窗選取後各編輯頁讀取 `pk`、`name`、`speciesUid`（`AppointmentSvcRef`、`SvcorderSvcRef`），增減欄位前先確認那兩處。
+   */
+  protected listConfig = graphQlList({
+    field: 'basicsvcs',
+    fields: 'pk basicsvcId name speciesUid status species { pk name }',
+    sortable: ['status', 'basicsvcId', 'name', 'species.name'],
+    params: { keyword: 'String', includeInactive: 'Boolean! = false' },
+  });
 
   colDefs: ColDef<BasicsvcEntity>[] = [
     { field: 'basicsvcId', headerName: '編號', minWidth: 100 },

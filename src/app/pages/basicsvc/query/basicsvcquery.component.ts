@@ -5,7 +5,7 @@ import { QueryGridComponent } from '../../../shared/query/query-grid/query-grid'
 import { QuerySuper } from '../../../core/super/query/query-super';
 import { LayoutComponent } from '../../../shared/layout/layout';
 import { BasicsvcEntity, BasicsvcStatus } from '../../../models/basicsvc.model';
-import { BASICSVC_LIST } from '../../../models/basicsvc.graphql';
+import { graphQlList } from '../../../core/services/graphql/graphql-page';
 
 @Component({
   selector: 'app-basicsvcquery',
@@ -16,7 +16,13 @@ import { BASICSVC_LIST } from '../../../models/basicsvc.graphql';
   styleUrl: './basicsvcquery.component.scss',
 })
 export class BasicsvcQueryComponent extends QuerySuper<BasicsvcEntity> {
-  protected listConfig = BASICSVC_LIST;
+  /** 基本服務查詢頁（GraphQL `basicsvcs`，後端分頁）。參數規則見後端 repo `docs/contracts/api-conventions.md` §5「列表查詢」。 */
+  protected listConfig = graphQlList({
+    field: 'basicsvcs',
+    fields: 'pk basicsvcId name speciesUid status species { pk name }',
+    sortable: ['status', 'basicsvcId', 'name', 'species.name'],
+    params: { keyword: 'String', includeInactive: 'Boolean! = false' },
+  });
 
   colDefs: ColDef<BasicsvcEntity>[] = [
     {

@@ -3,9 +3,12 @@ import { ColDef, ValueFormatterParams } from 'ag-grid-community';
 import { QueryBarComponent } from '../../../shared/query/query-bar/query-bar';
 import { QueryGridComponent } from '../../../shared/query/query-grid/query-grid';
 import { QuerySuper } from '../../../core/super/query/query-super';
-import { MenuStatus } from '../../../models/menu.model';
-import { MENU_LIST, MenuRow } from '../../../models/menu.graphql';
+import { MenuEntity, MenuStatus } from '../../../models/menu.model';
+import { graphQlList } from '../../../core/services/graphql/graphql-page';
 import { LayoutComponent } from '../../../shared/layout/layout';
+
+/** 選單查詢頁的一列：多帶上層節點的顯示名稱 */
+export type MenuRow = MenuEntity & { parent?: { nodeId: string; label: string } | null };
 
 @Component({
   selector: 'app-menuquery',
@@ -17,7 +20,13 @@ import { LayoutComponent } from '../../../shared/layout/layout';
 })
 export class MenuQueryComponent extends QuerySuper<MenuRow> {
   protected override titleField: keyof MenuRow = 'label';
-  protected listConfig = MENU_LIST;
+  /** 選單查詢頁（GraphQL `menus`，後端分頁）。參數規則見後端 repo `docs/contracts/api-conventions.md` §5「列表查詢」。 */
+  protected listConfig = graphQlList({
+    field: 'menus',
+    fields: 'pk nodeId label parentId path seq status parent { pk nodeId label }',
+    sortable: ['status', 'nodeId', 'parentId', 'label', 'path', 'seq'],
+    params: { keyword: 'String', includeInactive: 'Boolean! = false' },
+  });
 
   /**
    * 預設排序（上層節點、第一層在前，再依排序值）由後端處理：表格一次只能送一個排序欄位給後端，

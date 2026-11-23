@@ -3,7 +3,7 @@ import { ColDef, ValueFormatterParams } from 'ag-grid-community';
 import { QueryBarComponent } from '../../../shared/query/query-bar/query-bar';
 import { QueryGridComponent } from '../../../shared/query/query-grid/query-grid';
 import { QuerySuper } from '../../../core/super/query/query-super';
-import { STYLE_LIST } from '../../../models/style.graphql';
+import { graphQlList } from '../../../core/services/graphql/graphql-page';
 import { LayoutComponent } from '../../../shared/layout/layout';
 import { StyleEntity, StyleIsMulti, StyleStatus } from '../../../models/style.model';
 
@@ -16,7 +16,13 @@ import { StyleEntity, StyleIsMulti, StyleStatus } from '../../../models/style.mo
   styleUrl: './stylequery.component.scss',
 })
 export class StyleQueryComponent extends QuerySuper<StyleEntity> {
-  protected listConfig = STYLE_LIST;
+  /** 造型部位查詢頁（GraphQL `styles`，後端分頁）。參數規則見後端 repo `docs/contracts/api-conventions.md` §5「列表查詢」。 */
+  protected listConfig = graphQlList({
+    field: 'styles',
+    fields: 'pk speciesUid name isMulti seq status species { pk name }',
+    sortable: ['status', 'species.name', 'seq', 'name', 'isMulti'],
+    params: { keyword: 'String', includeInactive: 'Boolean! = false' },
+  });
 
   colDefs: ColDef<StyleEntity>[] = [
     {

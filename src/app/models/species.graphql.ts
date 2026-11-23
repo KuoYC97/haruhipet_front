@@ -1,43 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { Apollo, gql } from 'apollo-angular';
 import { Observable, map } from 'rxjs';
-import { GraphQlListConfig } from '../core/services/graphql/graphql-page';
 import { SpeciesEntity } from './species.model';
-
-/** 種類查詢頁（GraphQL `speciesPage`，後端分頁）。參數規則見後端 repo `docs/contracts/api-conventions.md` §5「列表查詢」。 */
-export const SPECIES_PAGE_QUERY = gql`
-  query SpeciesPage(
-    $keyword: String
-    $includeInactive: Boolean! = false
-    $filters: [ListFilter!]
-    $sort: ListSort
-    $page: Int!
-    $size: Int!
-  ) {
-    speciesPage(
-      keyword: $keyword
-      includeInactive: $includeInactive
-      filters: $filters
-      sort: $sort
-      page: $page
-      size: $size
-    ) {
-      total
-      items {
-        pk
-        speciesId
-        name
-        status
-      }
-    }
-  }
-`;
-
-export const SPECIES_LIST: GraphQlListConfig = {
-  query: SPECIES_PAGE_QUERY,
-  field: 'speciesPage',
-  sortable: ['status', 'speciesId', 'name'],
-};
 
 /** 全部種類（含停用，不分頁）與其體型、品種、毛質（GraphQL `speciesOptions`） */
 export const SPECIES_OPTIONS_QUERY = gql`

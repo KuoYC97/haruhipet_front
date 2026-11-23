@@ -6,7 +6,7 @@ import { QuerySuper } from '../../../core/super/query/query-super';
 import { LayoutComponent } from '../../../shared/layout/layout';
 import { formatAmount } from '../../../shared/pipes/amount/amount';
 import { HomevisitEntity, HomevisitStatus } from '../../../models/homevisit.model';
-import { HOMEVISIT_LIST } from '../../../models/homevisit.graphql';
+import { graphQlList } from '../../../core/services/graphql/graphql-page';
 
 @Component({
   selector: 'app-homevisitquery',
@@ -17,7 +17,13 @@ import { HOMEVISIT_LIST } from '../../../models/homevisit.graphql';
   styleUrl: './homevisitquery.component.scss',
 })
 export class HomevisitQueryComponent extends QuerySuper<HomevisitEntity> {
-  protected listConfig = HOMEVISIT_LIST;
+  /** 到府費率列表（GraphQL `homevisits`）。參數規則見後端 repo `docs/contracts/api-conventions.md` §5「列表查詢」。 */
+  protected listConfig = graphQlList({
+    field: 'homevisits',
+    fields: 'pk kmMin kmMax fee status',
+    sortable: ['status', 'kmMin', 'kmMax', 'fee'],
+    params: { includeInactive: 'Boolean! = false' },
+  });
 
   protected override titleField: keyof HomevisitEntity = 'kmMax';
 

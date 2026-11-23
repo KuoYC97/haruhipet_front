@@ -1,49 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { Apollo, gql } from 'apollo-angular';
 import { Observable, map } from 'rxjs';
-import { GraphQlListConfig } from '../core/services/graphql/graphql-page';
 import { StyleEntity } from './style.model';
-
-/** 造型部位查詢頁（GraphQL `styles`，後端分頁）。參數規則見後端 repo `docs/contracts/api-conventions.md` §5「列表查詢」。 */
-export const STYLES_QUERY = gql`
-  query Styles(
-    $keyword: String
-    $includeInactive: Boolean! = false
-    $filters: [ListFilter!]
-    $sort: ListSort
-    $page: Int!
-    $size: Int!
-  ) {
-    styles(
-      keyword: $keyword
-      includeInactive: $includeInactive
-      filters: $filters
-      sort: $sort
-      page: $page
-      size: $size
-    ) {
-      total
-      items {
-        pk
-        speciesUid
-        name
-        isMulti
-        seq
-        status
-        species {
-          pk
-          name
-        }
-      }
-    }
-  }
-`;
-
-export const STYLE_LIST: GraphQlListConfig = {
-  query: STYLES_QUERY,
-  field: 'styles',
-  sortable: ['status', 'species.name', 'seq', 'name', 'isMulti'],
-};
 
 /** 全部部位（含停用，不分頁）與其選項（GraphQL `styleOptions`） */
 export const STYLE_OPTIONS_QUERY = gql`

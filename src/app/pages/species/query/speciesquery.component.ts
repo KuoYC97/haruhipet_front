@@ -5,7 +5,7 @@ import { QueryGridComponent } from '../../../shared/query/query-grid/query-grid'
 import { QuerySuper } from '../../../core/super/query/query-super';
 import { LayoutComponent } from '../../../shared/layout/layout';
 import { SpeciesEntity, SpeciesStatus } from '../../../models/species.model';
-import { SPECIES_LIST } from '../../../models/species.graphql';
+import { graphQlList } from '../../../core/services/graphql/graphql-page';
 
 @Component({
   selector: 'app-speciesquery',
@@ -16,7 +16,13 @@ import { SPECIES_LIST } from '../../../models/species.graphql';
   styleUrl: './speciesquery.component.scss',
 })
 export class SpeciesQueryComponent extends QuerySuper<SpeciesEntity> {
-  protected listConfig = SPECIES_LIST;
+  /** 種類查詢頁（GraphQL `speciesPage`，後端分頁）。參數規則見後端 repo `docs/contracts/api-conventions.md` §5「列表查詢」。 */
+  protected listConfig = graphQlList({
+    field: 'speciesPage',
+    fields: 'pk speciesId name status',
+    sortable: ['status', 'speciesId', 'name'],
+    params: { keyword: 'String', includeInactive: 'Boolean! = false' },
+  });
 
   colDefs: ColDef<SpeciesEntity>[] = [
     {

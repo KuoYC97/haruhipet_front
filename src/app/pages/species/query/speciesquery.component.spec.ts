@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { print } from 'graphql';
 import { By } from '@angular/platform-browser';
 import { Router, ActivatedRoute } from '@angular/router';
 import { of } from 'rxjs';
@@ -8,7 +9,6 @@ import { ModuleRegistry, AllCommunityModule, ValueFormatterParams } from 'ag-gri
 
 import { SpeciesQueryComponent } from './speciesquery.component';
 import { ApolloTestingController, ApolloTestingModule } from 'apollo-angular/testing';
-import { SPECIES_PAGE_QUERY } from '../../../models/species.graphql';
 import { TabService } from '../../../core/services/tab/tab.service';
 import { SpeciesEntity, SpeciesStatus } from '../../../models/species.model';
 import { QueryBarComponent } from '../../../shared/query/query-bar/query-bar';
@@ -55,7 +55,7 @@ describe('SpeciesQueryComponent', () => {
   /** 以目前表格的取資料函式要第 1 段資料，回傳送出的 GraphQL 變數 */
   const variablesOfFirstPage = () => {
     component.pageFetcher()?.({ page: 0, size: 100, sort: null }).subscribe();
-    const op = apollo.expectOne(SPECIES_PAGE_QUERY);
+    const op = apollo.expectOne(component['listConfig'].query);
     op.flush({ data: { speciesPage: { __typename: 'SpeciesPage', total: 0, items: [] } } });
     return op.operation.variables;
   };
@@ -132,5 +132,18 @@ describe('SpeciesQueryComponent', () => {
 
     expect(component.pageFetcher()).not.toBe(before);
     expect(variablesOfFirstPage()).toMatchObject({ includeInactive: true });
+  });
+
+  it('查詢宣告並傳入該模組的參數，並取回 speciesPage 的欄位', () => {
+    // print 對長參數列會換行並省略逗號，比對時忽略空白與逗號
+    const text = print(component['listConfig'].query).replace(/[\s,]/g, '');
+
+    expect(text).toContain(
+      '$keyword:String$includeInactive:Boolean!=false$filters:[ListFilter!]$sort:ListSort$page:Int!$size:Int!',
+    );
+    expect(text).toContain(
+      'speciesPage(keyword:$keywordincludeInactive:$includeInactivefilters:$filterssort:$sortpage:$pagesize:$size)',
+    );
+    expect(text).toContain('items{pkspeciesIdnamestatus}');
   });
 });

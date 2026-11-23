@@ -9,7 +9,7 @@ src/app/
 ├── app.routes.ts / app.config.ts / auth.interceptor.ts   # 全域設定、路由、HTTP 攔截器
 ├── core/
 │   ├── guards/          # login.guard.ts
-│   ├── services/        # 全域服務：api/、login/、sidebar/、tab/（皆 Signal-based）
+│   ├── services/        # 全域服務：`ls src/app/core/services`（皆 Signal-based）
 │   └── super/           # Query/Edit 頁面共用的抽象基底類別（query/、edit/）
 ├── models/              # 每模組一個 *.model.ts（Entity interface + FormGroup factory）
 ├── scss/                # 全域樣式（kstyle.scss）

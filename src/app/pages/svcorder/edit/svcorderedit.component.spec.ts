@@ -9,7 +9,8 @@ import { SvcorderEditComponent } from './svcorderedit.component';
 import { ApiService } from '../../../core/services/api/api.service';
 import { TabService } from '../../../core/services/tab/tab.service';
 import { SvcorderEntity, SvcorderItemEntity, SvcorderStatus } from '../../../models/svcorder.model';
-import { StyleOptionsService } from '../../../models/style.graphql';
+import { Apollo } from 'apollo-angular';
+import { print } from 'graphql';
 
 ModuleRegistry.registerModules([AllCommunityModule]);
 
@@ -95,6 +96,7 @@ describe('SvcorderEditComponent', () => {
   let api: { get: jest.Mock; post: jest.Mock; postText: jest.Mock };
   let dialog: { open: jest.Mock };
   let dialogResult: unknown;
+  let styleQuery: jest.Mock;
 
   async function setup(status: SvcorderStatus = 'OPEN', mode = 'b', extra: Partial<SvcorderEntity> = {}) {
     api = {
@@ -114,13 +116,14 @@ describe('SvcorderEditComponent', () => {
       postText: jest.fn().mockReturnValue(of('')),
     };
     dialogResult = true;
+    styleQuery = jest.fn(() => of({ data: { styleOptions: styleList } }));
     dialog = { open: jest.fn(() => ({ afterClosed: () => of(dialogResult) })) };
 
     await TestBed.configureTestingModule({
       imports: [SvcorderEditComponent, NoopAnimationsModule, TranslateModule.forRoot()],
       providers: [
         { provide: ApiService, useValue: api },
-        { provide: StyleOptionsService, useValue: { all: () => of(styleList) } },
+        { provide: Apollo, useValue: { query: styleQuery } },
         {
           provide: TabService,
           useValue: {
@@ -150,6 +153,14 @@ describe('SvcorderEditComponent', () => {
       (b) => b.textContent?.trim() ?? '',
     );
   }
+
+  it('載入造型部位與選項：查詢 styleOptions 並取回部位與選項欄位', async () => {
+    await setup();
+
+    expect(styleQuery).toHaveBeenCalledTimes(1);
+    const text = print(styleQuery.mock.calls[0][0].query).replace(/[\s,]/g, '');
+    expect(text).toContain('styleOptions{pkspeciesUidnameisMultiseqstatusitems{pknameseqstatus}}');
+  });
 
   it('C-2：服務中顯示通知取件、結帳、取消訂單；待取件不再顯示通知取件；已結帳不顯示', async () => {
     await setup('OPEN');

@@ -12,7 +12,7 @@ import { InputRadioComponent, RadioOption } from '../../../shared/edit/forms/inp
 import { LayoutComponent } from '../../../shared/layout/layout';
 import { EditSuper } from '../../../core/super/edit/edit-super';
 import { MenuEntity, MenuStatus, menuFormGroup } from '../../../models/menu.model';
-import { MenuOptionsService } from '../../../models/menu.graphql';
+import { MenuOptionsService } from '../../../core/services/menu/menu-options.service';
 
 type NodeKind = 'dir' | 'page';
 

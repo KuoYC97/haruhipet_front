@@ -33,7 +33,7 @@ import {
   styleFormGroup,
   styleItemFormGroup,
 } from '../../../models/style.model';
-import { SpeciesOptionsService } from '../../../models/species.graphql';
+import { SpeciesOptionsService } from '../../../core/services/species/species-options.service';
 
 @Component({
   selector: 'app-styleedit',

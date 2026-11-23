@@ -10,7 +10,7 @@ import { ApiService } from '../../../core/services/api/api.service';
 import { TabService } from '../../../core/services/tab/tab.service';
 import { MenuEntity } from '../../../models/menu.model';
 import { menuRow } from '../../../models/menu.model.fixtures';
-import { MenuOptionsService } from '../../../models/menu.graphql';
+import { MenuOptionsService } from '../../../core/services/menu/menu-options.service';
 
 /** 攤平後只剩 pet/query、code/query、menu/query 三個路由可選，貼近 app.routes.ts 的排除規則 */
 const ROUTES_FIXTURE: Routes = [

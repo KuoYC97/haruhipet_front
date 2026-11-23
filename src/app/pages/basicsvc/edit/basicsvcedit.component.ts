@@ -31,7 +31,7 @@ import {
   basicsvcFormGroup,
   basicsvcPriceFormGroup,
 } from '../../../models/basicsvc.model';
-import { SpeciesOptionsService } from '../../../models/species.graphql';
+import { SpeciesOptionsService } from '../../../core/services/species/species-options.service';
 
 @Component({
   selector: 'app-basicsvcedit',

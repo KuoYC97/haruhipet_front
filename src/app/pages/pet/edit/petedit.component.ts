@@ -24,7 +24,7 @@ import { graphQlList, graphQlPageFetcher, serverSortableColDefs } from '../../..
 import { SvcorderRow, formatDate, svcorderHistoryArgs, svcorderStatusLabel } from '../../../models/svcorder.model';
 import { formatAmount } from '../../../shared/pipes/amount/amount';
 import { QueryGridComponent } from '../../../shared/query/query-grid/query-grid';
-import { SpeciesOptionsService } from '../../../models/species.graphql';
+import { SpeciesOptionsService } from '../../../core/services/species/species-options.service';
 
 @Component({
   selector: 'app-petedit',

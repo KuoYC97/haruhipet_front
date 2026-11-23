@@ -4,7 +4,7 @@ import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { of } from 'rxjs';
 import { PetQuickDialogComponent } from './pet-quick-dialog';
 import { ApiService } from '../../core/services/api/api.service';
-import { SpeciesOptionsService } from '../../models/species.graphql';
+import { SpeciesOptionsService } from '../../core/services/species/species-options.service';
 
 describe('PetQuickDialogComponent', () => {
   function setup(created: Record<string, unknown>) {

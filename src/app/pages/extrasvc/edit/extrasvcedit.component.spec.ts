@@ -11,7 +11,7 @@ import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { TranslateModule } from '@ngx-translate/core';
 import { SpeciesEntity } from '../../../models/species.model';
 import { ExtrasvcEntity } from '../../../models/extrasvc.model';
-import { SpeciesOptionsService } from '../../../models/species.graphql';
+import { SpeciesOptionsService } from '../../../core/services/species/species-options.service';
 
 const speciesList: SpeciesEntity[] = [
   {

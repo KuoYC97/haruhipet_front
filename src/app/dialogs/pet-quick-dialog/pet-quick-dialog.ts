@@ -12,7 +12,7 @@ import { FormFieldComponent } from '../../shared/edit/forms/form-field/form-fiel
 import { InputNumberComponent } from '../../shared/edit/forms/inputs/input-number/input-number';
 import { InputRadioComponent, RadioOption } from '../../shared/edit/forms/inputs/input-radio/input-radio';
 import { InputSelectComponent, SelectOption } from '../../shared/edit/forms/inputs/input-select/input-select';
-import { SpeciesOptionsService } from '../../models/species.graphql';
+import { SpeciesOptionsService } from '../../core/services/species/species-options.service';
 
 /** `POST /pet/quickcreate` 回傳：新建的毛孩（含飼主），沿用既有會員時 existingMember 為 true */
 export type QuickCreatedPet = PetEntity & { existingMember?: boolean };

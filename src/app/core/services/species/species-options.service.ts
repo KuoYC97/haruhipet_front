@@ -1,10 +1,10 @@
 import { Injectable, inject } from '@angular/core';
 import { Apollo, gql } from 'apollo-angular';
 import { Observable, map } from 'rxjs';
-import { SpeciesEntity } from './species.model';
+import { SpeciesEntity } from '../../../models/species.model';
 
 /** 全部種類（含停用，不分頁）與其體型、品種、毛質（GraphQL `speciesOptions`） */
-export const SPECIES_OPTIONS_QUERY = gql`
+const SPECIES_OPTIONS_QUERY = gql`
   query SpeciesOptions {
     speciesOptions {
       pk

@@ -1,10 +1,10 @@
 import { Injectable, inject } from '@angular/core';
 import { Apollo, gql } from 'apollo-angular';
 import { Observable, map } from 'rxjs';
-import { MenuEntity } from './menu.model';
+import { MenuEntity } from '../../../models/menu.model';
 
 /** 全部節點（含停用，不分頁），GraphQL `menuOptions` */
-export const MENU_OPTIONS_QUERY = gql`
+const MENU_OPTIONS_QUERY = gql`
   query MenuOptions {
     menuOptions {
       pk

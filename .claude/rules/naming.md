@@ -18,7 +18,6 @@
 | 前端目錄 | `pages/{名稱}/{頁面}/` | `pages/basicsvc/query/` |
 | 前端元件檔名 | `{名稱}{頁面}.component.ts`／`.html`／`.scss` | `basicsvcquery.component.ts` |
 | 前端 model 檔名 | `{名稱}.model.ts` | `basicsvc.model.ts` |
-| 前端 GraphQL 查詢定義檔名 | `{名稱}.graphql.ts` | `basicsvc.graphql.ts` |
 | 前端型別 | 首字母大寫 ＋ `Entity`；底線後首字母亦大寫 | `BasicsvcEntity`、`BasicsvcPriceEntity` |
 | 前端 FormGroup 函式 | `{名稱}FormGroup` | `basicsvcFormGroup` |
 

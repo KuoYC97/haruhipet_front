@@ -5,7 +5,7 @@ import { TranslateModule } from '@ngx-translate/core';
 import { Observable, of, throwError } from 'rxjs';
 
 import { MainComponent } from './main.component';
-import { MenuOptionsService } from '../../models/menu.graphql';
+import { MenuOptionsService } from '../../core/services/menu/menu-options.service';
 import { ApiService } from '../../core/services/api/api.service';
 import { TabItem, TabService } from '../../core/services/tab/tab.service';
 import { MenuEntity, MenuStatus } from '../../models/menu.model';

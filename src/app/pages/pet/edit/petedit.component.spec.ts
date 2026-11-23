@@ -13,7 +13,7 @@ import { TabService } from '../../../core/services/tab/tab.service';
 import { PetEntity } from '../../../models/pet.model';
 import { SpeciesEntity } from '../../../models/species.model';
 import { SvcorderRow } from '../../../models/svcorder.model';
-import { SpeciesOptionsService } from '../../../models/species.graphql';
+import { SpeciesOptionsService } from '../../../core/services/species/species-options.service';
 
 const DOG: SpeciesEntity = {
   pk: 'sp_dog',

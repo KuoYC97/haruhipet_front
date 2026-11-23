@@ -33,7 +33,7 @@ import {
   extrasvcFormGroup,
   extrasvcPriceFormGroup,
 } from '../../../models/extrasvc.model';
-import { SpeciesOptionsService } from '../../../models/species.graphql';
+import { SpeciesOptionsService } from '../../../core/services/species/species-options.service';
 
 @Component({
   selector: 'app-extrasvcedit',

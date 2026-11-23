@@ -61,10 +61,30 @@ import {
   varietyFeeItem,
   visibleStyles,
 } from '../../../models/svcorder.model';
-import { StyleOptionsService } from '../../../models/style.graphql';
+import { Apollo, gql } from 'apollo-angular';
 
 /** C-3 換毛孩時，物種不同要清空的明細類型 */
 const SPECIES_BOUND_TYPES: SvcorderItemType[] = ['BASIC', 'EXTRA', 'VARIETYFEE'];
+
+/** 全部造型部位（含停用，不分頁）與其選項（GraphQL `styleOptions`）；含停用，過濾見 `svcorder.model.ts` 的 `visibleStyles` */
+const STYLE_OPTIONS_QUERY = gql`
+  query StyleOptions {
+    styleOptions {
+      pk
+      speciesUid
+      name
+      isMulti
+      seq
+      status
+      items {
+        pk
+        name
+        seq
+        status
+      }
+    }
+  }
+`;
 
 @Component({
   selector: 'app-svcorderedit',
@@ -90,7 +110,7 @@ const SPECIES_BOUND_TYPES: SvcorderItemType[] = ['BASIC', 'EXTRA', 'VARIETYFEE']
   templateUrl: './svcorderedit.component.html',
 })
 export class SvcorderEditComponent extends EditSuper<SvcorderEntity> implements OnInit {
-  private styleSource = inject(StyleOptionsService);
+  private apollo = inject(Apollo);
   form = svcorderFormGroup(this.fb);
   protected override titleField: keyof SvcorderEntity = 'svcorderId';
 
@@ -229,11 +249,11 @@ export class SvcorderEditComponent extends EditSuper<SvcorderEntity> implements 
       { injector: this.injector },
     );
 
-    this.styleSource
-      .all()
+    this.apollo
+      .query<{ styleOptions: StyleEntity[] }>({ query: STYLE_OPTIONS_QUERY, fetchPolicy: 'network-only' })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: (res) => this.styleList.set(res ?? []),
+        next: (res) => this.styleList.set(res.data?.styleOptions ?? []),
         error: (err) => console.error('Style list error:', err),
       });
 

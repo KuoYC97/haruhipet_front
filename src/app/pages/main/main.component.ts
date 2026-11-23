@@ -13,7 +13,7 @@ import { TabService, TabItem } from '../../core/services/tab/tab.service';
 import { MatTabsModule } from '@angular/material/tabs';
 import { MatDividerModule } from '@angular/material/divider';
 import { MenuEntity } from '../../models/menu.model';
-import { MenuOptionsService } from '../../models/menu.graphql';
+import { MenuOptionsService } from '../../core/services/menu/menu-options.service';
 
 /** 建樹過程用的中間型別，帶著 SidebarItem 沒有的 status／seq／nodeId 供剪枝與排序 */
 interface MenuNode extends MenuEntity {

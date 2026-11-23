@@ -1,4 +1,4 @@
-import { Component, DestroyRef, inject, OnInit, ViewEncapsulation, effect, signal } from '@angular/core';
+import { Component, DestroyRef, inject, OnInit, ViewEncapsulation, effect, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router, RouterOutlet, RouterLink, RouterLinkActive, NavigationEnd } from '@angular/router';
 import { filter } from 'rxjs';
@@ -75,7 +75,8 @@ export class MainComponent implements OnInit {
 
     effect(() => {
       if (this.menuItems().length > 0) {
-        this.updateOpenedTabs();
+        // 只依賴 menuItems；addTab 內讀取 openedTabs 若被追蹤，關閉頁籤時會在導航完成前把它加回去
+        untracked(() => this.updateOpenedTabs());
       }
     });
   }

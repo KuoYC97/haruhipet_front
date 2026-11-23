@@ -38,13 +38,13 @@
 
 ### 開發前置
 
-1. 與 `appointment` 共用：`app-query-bar` 日期篩選、PetDialog、BasicsvcDialog、ExtrasvcDialog、PetQuickDialog（`appointment` 先開發者負責建立）；工具列按鈕沿用 `app-edit-bar` 的內容投影，見其 JSDoc `@example`。
+1. 與 `appointment` 共用：`app-query-date` 日期篩選（投影到 `app-query-bar` 右側插槽）、PetDialog、BasicsvcDialog、ExtrasvcDialog、PetQuickDialog（`appointment` 先開發者負責建立）；工具列按鈕沿用 `app-edit-bar` 的內容投影，見其 JSDoc `@example`。
 2. **複選框元件**：沿用 `app-input-checkbox`（`[options]` 為 `{label, value}[]`，綁定值陣列），見其 JSDoc `@example`。
 3. **單選按鈕可取消選取**：沿用 `app-input-radio` 的 `[clearable]="true"`，見其 JSDoc `@example`。
 
 ### D-1. 查詢頁面：SvcorderQueryComponent
 
-**搜尋**：`app-query-bar` 只提供日期篩選，預設今天，列出該日全部訂單（含取消）。
+**搜尋**：右側插槽只放日期篩選（`app-query-date`），預設今天，列出該日全部訂單（含取消）。
 
 **Grid 顯示欄位表**
 

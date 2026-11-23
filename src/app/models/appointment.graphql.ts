@@ -62,8 +62,9 @@ export const APPOINTMENT_LIST: GraphQlListConfig = {
   sortable: ['status', 'apptDate', 'apptTime', 'appointmentId', 'svcPlace', 'estMin'],
 };
 
-/** 預約查詢頁：列出指定日期的全部預約（appointment.md 開發前置 2） */
+/** 預約查詢頁：指定日期時只列該日預約；日期為空字串時不篩選，列出全部（appointment.md D-1） */
 export function appointmentDateArgs(apptDate: string): Record<string, unknown> {
+  if (!apptDate) return {};
   return { filters: [{ field: 'apptDate', op: 'EQ', value: apptDate }] };
 }
 

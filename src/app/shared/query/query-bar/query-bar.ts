@@ -15,7 +15,7 @@ import { TranslateModule } from '@ngx-translate/core';
  * 內建「顯示停用」勾選框（`showInactiveToggle` + `includeInactive`）：未勾選時頁面只顯示啟用資料，勾選後顯示全部
  * （含停用）。未傳入 `showInactiveToggle`（預設）時不顯示。
  *
- * 內建日期篩選（`showDate` + `date`，`yyyy-MM-dd`）：變更且有值時觸發 `searchClick`。
+ * 右側插槽（`end` 屬性的投影內容）：與關鍵字框、「顯示停用」同組靠右，用於只有部分查詢頁才有的篩選（如 `app-query-date`）。
  *
  * 內建關鍵字框（`showKeyword` + `keyword`）：Enter 或點放大鏡鈕觸發 `searchClick`。關鍵字組自帶查詢入口，
  * 不需另開 `showSearch`。
@@ -69,18 +69,11 @@ import { TranslateModule } from '@ngx-translate/core';
  *
  * @example
  * ```html
- * <!-- 帶日期篩選（yyyy-MM-dd）：變更日期即觸發 searchClick，頁面在 searchArgs() 帶入日期條件 -->
- * <app-query-bar [showDate]="true" [(date)]="apptDate"
- *   (add)="onAdd()" (searchClick)="fetchGridData()">
+ * <!-- 右側插槽：日期篩選與「全部」按鈕靠右，日期在左、按鈕在右 -->
+ * <app-query-bar (add)="onAdd()" (searchClick)="fetchGridData()">
+ *   <app-query-date end [(date)]="apptDate" (dateSelected)="fetchGridData()"></app-query-date>
+ *   <button end type="button" mat-stroked-button class="k-barbutton k-barbutton-inverse k-barbutton-narrow" (click)="onAll()">全部</button>
  * </app-query-bar>
- * ```
- *
- * ```typescript
- * apptDate = signal(todayString());
- *
- * protected searchArgs() {
- *   return { filters: [{ field: 'apptDate', op: 'EQ', value: this.apptDate() }] };
- * }
  * ```
  */
 @Component({
@@ -106,45 +99,33 @@ import { TranslateModule } from '@ngx-translate/core';
         <ng-content></ng-content>
       </div>
 
-      @if (showDate() || showKeyword() || showInactiveToggle()) {
-        <div class="filter-group">
-          @if (showDate()) {
-            <div class="keyword-box date-box">
-              <input
-                type="date"
-                class="keyword-input"
-                [attr.aria-label]="'common.date' | translate"
-                [value]="date()"
-                (change)="onDateChange($event)"
-              />
-            </div>
-          }
-          @if (showKeyword()) {
-            <div class="keyword-box">
-              <button
-                type="button"
-                class="keyword-search"
-                [attr.aria-label]="'common.search' | translate"
-                (click)="searchClick.emit()"
-              >
-                <mat-icon>search</mat-icon>
-              </button>
-              <input
-                type="text"
-                class="keyword-input"
-                [value]="keyword()"
-                (input)="onKeywordInput($event)"
-                (keydown.enter)="searchClick.emit()"
-              />
-            </div>
-          }
-          @if (showInactiveToggle()) {
-            <mat-checkbox [checked]="includeInactive()" (change)="onInactiveToggleChange($event)">
-              {{ 'common.show_inactive' | translate }}
-            </mat-checkbox>
-          }
-        </div>
-      }
+      <div class="filter-group">
+        <ng-content select="[end]"></ng-content>
+        @if (showKeyword()) {
+          <div class="keyword-box">
+            <button
+              type="button"
+              class="keyword-search"
+              [attr.aria-label]="'common.search' | translate"
+              (click)="searchClick.emit()"
+            >
+              <mat-icon>search</mat-icon>
+            </button>
+            <input
+              type="text"
+              class="keyword-input"
+              [value]="keyword()"
+              (input)="onKeywordInput($event)"
+              (keydown.enter)="searchClick.emit()"
+            />
+          </div>
+        }
+        @if (showInactiveToggle()) {
+          <mat-checkbox [checked]="includeInactive()" (change)="onInactiveToggleChange($event)">
+            {{ 'common.show_inactive' | translate }}
+          </mat-checkbox>
+        }
+      </div>
     </div>
   `,
   styles: [
@@ -211,14 +192,6 @@ import { TranslateModule } from '@ngx-translate/core';
         color: var(--k-input-text-color);
       }
 
-      .date-box {
-        width: 170px;
-
-        .keyword-input {
-          padding: 0 10px;
-        }
-      }
-
       .action-group {
         display: flex;
         align-items: center;
@@ -250,10 +223,7 @@ export class QueryBarComponent {
   showAdd = input(true);
   showKeyword = input(false);
   showInactiveToggle = input(false);
-  showDate = input(false);
   keyword = model<string>('');
-  /** 日期篩選值 `yyyy-MM-dd` */
-  date = model<string>('');
 
   includeInactive = model(false);
 
@@ -262,17 +232,6 @@ export class QueryBarComponent {
 
   onInactiveToggleChange(event: MatCheckboxChange): void {
     this.includeInactive.set(event.checked);
-  }
-
-  /** 日期篩選必有值：清空時還原原值、不查詢 */
-  onDateChange(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    if (!input.value) {
-      input.value = this.date();
-      return;
-    }
-    this.date.set(input.value);
-    this.searchClick.emit();
   }
 
   onKeywordInput(event: Event): void {

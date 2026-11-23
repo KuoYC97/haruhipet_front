@@ -34,19 +34,20 @@
 ### 開發前置
 
 1. **時間輸入元件**：沿用 `app-input-time`（綁定字串 `HH:mm`，可輸入任意時間），見其 JSDoc `@example`。
-2. **`app-query-bar` 日期篩選**：新增日期欄位（`model<string>`，`yyyy-MM-dd`），預設今天；變更即重新查詢。
+2. **日期篩選**：沿用 `app-query-date`，由頁面投影到 `app-query-bar` 的右側插槽（`end`），見其 JSDoc `@example`；預設今天，變更即重新查詢。
 3. **`app-edit-bar` 自訂按鈕**：沿用 `app-edit-bar` 的內容投影放入本模組的按鈕（開單、取消預約、標記未到、恢復預約），見其 JSDoc `@example`。
 
 ### D-1. 查詢頁面：AppointmentQueryComponent
 
-**搜尋**：`app-query-bar` 只提供日期篩選（開發前置 2），預設今天，列出該日全部預約（含取消、未到）。
+**搜尋**：右側插槽由左至右放日期篩選（開發前置 2）與「全部」按鈕。預設今天，列出該日全部預約（含取消、未到）；點「全部」清空日期並列出全部日期的預約。
 
 **Grid 顯示欄位表**
 
 | 欄位key | 標題 | 排序/格式化規則 |
 |---|---|---|
 | status | 狀態 | 格式化：BOOKED→已預約、ARRIVED→已到店、CANCELLED→取消、NO_SHOW→未到 |
-| apptTime | 預約時間 | 預設排序(asc)；格式化：`HH:mm` |
+| apptDate | 預約日期 | 無（未指定排序時，後端依預約日期、預約時間遞增） |
+| apptTime | 預約時間 | 格式化：`HH:mm` |
 | appointmentId | 預約編號 | 無 |
 | pet.name | 毛孩 | 無 |
 | pet.member.name | 飼主 | 無 |
@@ -61,6 +62,7 @@
 |---|---|---|
 | 新增 | onAdd() | 開啟編輯頁新增模式 |
 | 查詢 | fetchGridData() | 依所選日期重新查詢 |
+| 全部 | onAll() | 清空日期並列出全部日期的預約 |
 | 雙擊列 | onRowDoubleClicked($event) | 開啟編輯頁檢視/編輯模式 |
 
 ### D-2. 編輯頁面：AppointmentEditComponent
@@ -144,7 +146,7 @@ Dialog 編輯欄位表
 
 | 動作 | Method | 路徑 | Request | Response |
 |---|---|---|---|---|
-| 取得列表 | POST | /graphql（`appointments`） | `filters`、`sort`、`page`、`size`；可篩選、排序的欄位見後端 `AppointmentBase` 的標註。查詢頁以 `apptDate` EQ 篩選該日全部狀態，依預約時間排序 | `{ items, total }`，每筆帶 `pet`（含 `member`、`species`、`variety` 的名稱）與 `items`（含服務名稱）；未給 `sort` 時依預約日期、再依預約時間排序。共用規則見後端 repo `docs/contracts/api-conventions.md` §5 |
+| 取得列表 | POST | /graphql（`appointments`） | `filters`、`sort`、`page`、`size`；可篩選、排序的欄位見後端 `AppointmentBase` 的標註。查詢頁指定日期時以 `apptDate` EQ 篩選該日全部狀態；按「全部」時不帶 `filters`；兩者皆不帶 `sort`，由後端預設排序 | `{ items, total }`，每筆帶 `pet`（含 `member`、`species`、`variety` 的名稱）與 `items`（含服務名稱）；未給 `sort` 時依預約日期、再依預約時間排序。共用規則見後端 repo `docs/contracts/api-conventions.md` §5 |
 | 某日全部預約 | POST | /graphql（`appointmentsOfDay`） | `apptDate`（`yyyy-MM-dd`） | 該日全部狀態（不分頁），欄位同上，依預約時間排序。首頁行事曆與時段重疊提醒（C-7）使用 |
 | 取得新增初始值 | GET | /appointment/create | - | AppointmentEntity（預設：status='BOOKED'、svcPlace='S'、apptDate=今天、apptTime=null、items=[]、ver=null） |
 | 載入單筆 | GET | /appointment/{pk} | - | AppointmentEntity，帶 `pet`（含 `member`）與 `items` |

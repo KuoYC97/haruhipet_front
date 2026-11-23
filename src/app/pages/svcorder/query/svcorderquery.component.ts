@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { ColDef, ValueFormatterParams } from 'ag-grid-community';
 import { QueryBarComponent } from '../../../shared/query/query-bar/query-bar';
+import { QueryDateComponent } from '../../../shared/query/query-date/query-date';
 import { QueryGridComponent } from '../../../shared/query/query-grid/query-grid';
 import { LayoutComponent } from '../../../shared/layout/layout';
 import { QuerySuper } from '../../../core/super/query/query-super';
@@ -13,7 +14,7 @@ import { SVCORDER_LIST, SvcorderRow, svcorderDateArgs } from '../../../models/sv
   selector: 'app-svcorderquery',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [QueryBarComponent, QueryGridComponent, LayoutComponent],
+  imports: [QueryBarComponent, QueryDateComponent, QueryGridComponent, LayoutComponent],
   templateUrl: './svcorderquery.component.html',
 })
 export class SvcorderQueryComponent extends QuerySuper<SvcorderRow> {

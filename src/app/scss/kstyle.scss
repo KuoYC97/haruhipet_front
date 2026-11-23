@@ -64,6 +64,18 @@ button.k-barbutton {
   }
 }
 
+/* 反色款：與 k-barbutton 並用，色彩與預設相反（藍底白字） */
+.k-barbutton.k-barbutton-inverse {
+  color: #ffffff !important;
+  border-color: #0369a1 !important;
+  background-color: #0369a1 !important;
+}
+
+/* 窄款：與 k-barbutton 並用，縮小最小寬度（button 前綴與雙 class 以蓋過 button.k-barbutton 的 110px） */
+button.k-barbutton.k-barbutton-narrow {
+  min-width: 64px;
+}
+
 .k-input {
   width: 100%;
   height: var(--k-input-height);

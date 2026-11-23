@@ -12,12 +12,11 @@ import { Component, signal } from '@angular/core';
       [(keyword)]="keyword"
       [showInactiveToggle]="showInactiveToggle"
       [(includeInactive)]="includeInactive"
-      [showDate]="showDate"
-      [(date)]="date"
       (add)="onAdd()"
       (searchClick)="onSearch()"
     >
       <button id="custom-btn">Custom Button</button>
+      <button end id="end-btn">End Button</button>
     </app-query-bar>
   `,
   standalone: true,
@@ -30,8 +29,6 @@ class TestHostComponent {
   showInactiveToggle = false;
   includeInactive = signal(false);
   keyword = signal('');
-  showDate = false;
-  date = signal('2026-11-10');
 
   onAdd = jest.fn();
   onSearch = jest.fn();
@@ -176,34 +173,10 @@ describe('QueryBarComponent', () => {
     expect(hostComponent.onSearch).toHaveBeenCalledTimes(2);
   });
 
-  it('未傳入 showDate 時，不顯示日期框', () => {
-    expect(fixture.nativeElement.querySelector('input[type="date"]')).toBeFalsy();
-  });
-
-  it('變更日期時，應雙向更新 date 並觸發 searchClick', () => {
-    hostComponent.showDate = true;
-    fixture.detectChanges();
-
-    const input = fixture.nativeElement.querySelector('input[type="date"]') as HTMLInputElement;
-    expect(input.value).toBe('2026-11-10');
-
-    input.value = '2026-11-06';
-    input.dispatchEvent(new Event('change'));
-
-    expect(hostComponent.date()).toBe('2026-11-06');
-    expect(hostComponent.onSearch).toHaveBeenCalledTimes(1);
-  });
-
-  it('清空日期時，還原原值且不觸發 searchClick', () => {
-    hostComponent.showDate = true;
-    fixture.detectChanges();
-
-    const input = fixture.nativeElement.querySelector('input[type="date"]') as HTMLInputElement;
-    input.value = '';
-    input.dispatchEvent(new Event('change'));
-
-    expect(input.value).toBe('2026-11-10');
-    expect(hostComponent.date()).toBe('2026-11-10');
-    expect(hostComponent.onSearch).not.toHaveBeenCalled();
+  it('帶 end 屬性的投影內容，放在右側篩選組', () => {
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('.filter-group #end-btn')).toBeTruthy();
+    expect(el.querySelector('.action-group #end-btn')).toBeFalsy();
+    expect(el.querySelector('.action-group #custom-btn')).toBeTruthy();
   });
 });

@@ -30,11 +30,9 @@ describe('AppointmentQueryComponent', () => {
     return fixture;
   }
 
-  /** 以目前表格的取資料函式要第 1 段資料（依預約時間排序），回傳送出的 GraphQL 變數 */
+  /** 以目前表格的取資料函式要第 1 段資料（表格未指定排序），回傳送出的 GraphQL 變數 */
   function variablesOfFirstPage(component: AppointmentQueryComponent) {
-    component
-      .pageFetcher()?.({ page: 0, size: 100, sort: { colId: 'apptTime', direction: 'asc' } })
-      .subscribe();
+    component.pageFetcher()?.({ page: 0, size: 100, sort: null }).subscribe();
     const op = apollo.expectOne(APPOINTMENTS_QUERY);
     op.flush({ data: { appointments: { __typename: 'AppointmentPage', total: 0, items: [] } } });
     return op.operation.variables;
@@ -42,13 +40,13 @@ describe('AppointmentQueryComponent', () => {
 
   afterEach(() => apollo.verify());
 
-  it('預設以今天查詢預約，依預約時間排序', () => {
+  it('預設以今天查詢預約，不指定排序（由後端依日期、時間排序）', () => {
     const fixture = setup();
     expect(variablesOfFirstPage(fixture.componentInstance)).toEqual({
       filters: [{ field: 'apptDate', op: 'EQ', value: todayString() }],
       page: 0,
       size: 100,
-      sort: { field: 'apptTime', direction: 'ASC' },
+      sort: null,
     });
   });
 
@@ -62,5 +60,19 @@ describe('AppointmentQueryComponent', () => {
     expect(variablesOfFirstPage(fixture.componentInstance)).toMatchObject({
       filters: [{ field: 'apptDate', op: 'EQ', value: '2026-11-06' }],
     });
+  });
+
+  it('按「全部」後，清空日期並以不帶篩選條件查詢', () => {
+    const fixture = setup();
+    const all = fixture.nativeElement.querySelector('[data-testid="query-all"]') as HTMLButtonElement;
+    all.click();
+
+    fixture.detectChanges();
+    const dateInput = fixture.nativeElement.querySelector('input[type="date"]') as HTMLInputElement;
+    expect(fixture.componentInstance.apptDate()).toBe('');
+    expect(dateInput.value).toBe('');
+    const variables = variablesOfFirstPage(fixture.componentInstance);
+    expect(variables['filters']).toBeUndefined();
+    expect(variables['sort']).toBeNull();
   });
 });

@@ -20,9 +20,8 @@ import { MemberDialogComponent } from '../../../dialogs/member-dialog/member-dia
 import { MatTabsModule } from '@angular/material/tabs';
 import { ColDef, ValueFormatterParams } from 'ag-grid-community';
 import { Apollo } from 'apollo-angular';
-import { graphQlPageFetcher, serverSortableColDefs } from '../../../core/services/graphql/graphql-page';
-import { SVCORDER_LIST, SvcorderRow, svcorderHistoryArgs } from '../../../models/svcorder.graphql';
-import { formatDate, svcorderStatusLabel } from '../../../models/svcorder.model';
+import { graphQlList, graphQlPageFetcher, serverSortableColDefs } from '../../../core/services/graphql/graphql-page';
+import { SvcorderRow, formatDate, svcorderHistoryArgs, svcorderStatusLabel } from '../../../models/svcorder.model';
 import { formatAmount } from '../../../shared/pipes/amount/amount';
 import { QueryGridComponent } from '../../../shared/query/query-grid/query-grid';
 import { SpeciesOptionsService } from '../../../models/species.graphql';
@@ -59,11 +58,27 @@ export class PetEditComponent extends EditSuper<PetEntity> implements OnInit {
   /** 「美容紀錄」頁籤查詢的毛孩；新增模式不查詢。字串相同時不重新通知，切換檢視／編輯模式不會重查 */
   private historyPk = computed(() => (this.mode() === 'a' ? null : this.pk()));
 
+  /** 服務訂單列表（GraphQL `svcorders`）。參數規則見後端 repo `docs/contracts/api-conventions.md` §5「列表查詢」。 */
+  private orderListConfig = graphQlList({
+    field: 'svcorders',
+    fields:
+      'pk svcorderId orderDate status notifyTime totalAmount createTime isNew payMethod appointment { pk appointmentId } pet { pk name } member { pk name }',
+    sortable: [
+      'status',
+      'orderDate',
+      'createTime',
+      'svcorderId',
+      'totalAmount',
+      'appointment.appointmentId',
+      'pet.name',
+    ],
+  });
+
   /** 「美容紀錄」頁籤：本毛孩的訂單，不含取消（C-10），預設依服務日期由新到舊 */
   orderFetcher = computed(() => {
     const pk = this.historyPk();
     return pk
-      ? graphQlPageFetcher<SvcorderRow>(this.apollo, SVCORDER_LIST, svcorderHistoryArgs('petUid', pk))
+      ? graphQlPageFetcher<SvcorderRow>(this.apollo, this.orderListConfig, svcorderHistoryArgs('petUid', pk))
       : undefined;
   });
 
@@ -94,7 +109,7 @@ export class PetEditComponent extends EditSuper<PetEntity> implements OnInit {
         valueFormatter: (p: ValueFormatterParams<SvcorderRow, number>) => formatAmount(p.value),
       },
     ],
-    SVCORDER_LIST.sortable,
+    this.orderListConfig.sortable,
   );
 
   /** C-11：雙擊開啟訂單編輯頁（檢視模式） */

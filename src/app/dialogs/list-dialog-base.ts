@@ -16,7 +16,7 @@ import { GraphQlListConfig, graphQlPageFetcher, serverSortableColDefs } from '..
  *   title = '毛孩查詢';
  *   placeholder = '請輸入毛孩名稱、編號或飼主姓名搜尋…';
  *   colDefs: ColDef<PetEntity>[] = [{ field: 'name', headerName: '毛孩' }];
- *   protected listConfig = PET_LIST;
+ *   protected listConfig = graphQlList({ field: 'pets', fields: 'pk name', sortable: ['name'] });
  *   protected searchArgs() {
  *     return { includeInactive: false };
  *   }

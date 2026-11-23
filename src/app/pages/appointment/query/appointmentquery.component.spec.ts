@@ -7,7 +7,7 @@ import { TranslateModule } from '@ngx-translate/core';
 import { ApolloTestingController, ApolloTestingModule } from 'apollo-angular/testing';
 import { AppointmentQueryComponent } from './appointmentquery.component';
 import { TabService } from '../../../core/services/tab/tab.service';
-import { APPOINTMENTS_QUERY } from '../../../models/appointment.graphql';
+import { print } from 'graphql';
 import { todayString } from '../../../shared/utils/date';
 
 ModuleRegistry.registerModules([AllCommunityModule]);
@@ -33,12 +33,20 @@ describe('AppointmentQueryComponent', () => {
   /** 以目前表格的取資料函式要第 1 段資料（表格未指定排序），回傳送出的 GraphQL 變數 */
   function variablesOfFirstPage(component: AppointmentQueryComponent) {
     component.pageFetcher()?.({ page: 0, size: 100, sort: null }).subscribe();
-    const op = apollo.expectOne(APPOINTMENTS_QUERY);
+    const op = apollo.expectOne(component['listConfig'].query);
     op.flush({ data: { appointments: { __typename: 'AppointmentPage', total: 0, items: [] } } });
     return op.operation.variables;
   }
 
   afterEach(() => apollo.verify());
+
+  it('查詢宣告並傳入 filters、sort、page、size，並取回 appointments 的欄位', () => {
+    const text = print(setup().componentInstance['listConfig'].query).replace(/[\s,]/g, '');
+
+    expect(text).toContain('$filters:[ListFilter!]$sort:ListSort$page:Int!$size:Int!');
+    expect(text).toContain('appointments(filters:$filterssort:$sortpage:$pagesize:$size)');
+    expect(text).toContain('items{pkappointmentIdpetUidapptDateapptTimeestMinsvcPlacestatuspet{pkname');
+  });
 
   it('預設以今天查詢預約，不指定排序（由後端依日期、時間排序）', () => {
     const fixture = setup();

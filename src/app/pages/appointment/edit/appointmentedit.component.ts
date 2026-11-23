@@ -37,7 +37,7 @@ import {
   itemSvcName,
 } from '../../../models/appointment.model';
 import { todayString } from '../../../shared/utils/date';
-import { AppointmentDayService } from '../../../models/appointment.graphql';
+import { AppointmentDayService } from '../../../core/services/appointment/appointment-day.service';
 
 /** `POST /svcorder/fromappointment` 回傳中本頁用到的欄位 */
 interface OpenedOrder {

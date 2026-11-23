@@ -23,7 +23,7 @@ import { GridPageFetcher } from '../../../shared/query/query-grid/query-grid';
  * @example
  * ```typescript
  * export class PetQueryComponent extends QuerySuper<PetEntity> {
- *   protected listConfig = PET_LIST;
+ *   protected listConfig = graphQlList({ field: 'pets', fields: 'pk name', sortable: ['name'] });
  *   keyword = signal('');
  *   colDefs: ColDef<PetEntity>[] = [{ field: 'name', headerName: '毛孩名稱' }];
  *   protected searchArgs() {

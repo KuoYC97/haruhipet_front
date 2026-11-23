@@ -5,7 +5,7 @@ import { Router } from '@angular/router';
 import { NEVER, of, throwError } from 'rxjs';
 
 import { HomeComponent } from './home.component';
-import { AppointmentDayService } from '../../../models/appointment.graphql';
+import { AppointmentDayService } from '../../../core/services/appointment/appointment-day.service';
 import { TabService } from '../../../core/services/tab/tab.service';
 import { AppointmentEntity } from '../../../models/appointment.model';
 

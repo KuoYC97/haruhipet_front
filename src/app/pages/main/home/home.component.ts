@@ -12,7 +12,7 @@ import { DrawerModule } from 'primeng/drawer';
 import { DatePickerModule } from 'primeng/datepicker';
 import { TabService } from '../../../core/services/tab/tab.service';
 import { AppointmentEntity, AppointmentStatus, itemSvcName } from '../../../models/appointment.model';
-import { AppointmentDayService } from '../../../models/appointment.graphql';
+import { AppointmentDayService } from '../../../core/services/appointment/appointment-day.service';
 import { toDateString } from '../../../shared/utils/date';
 
 type TagSeverity = 'success' | 'info' | 'warn' | 'danger';

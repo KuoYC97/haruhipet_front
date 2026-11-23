@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Router, ActivatedRoute } from '@angular/router';
 import { firstValueFrom, of } from 'rxjs';
+import { print } from 'graphql';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { TranslateModule } from '@ngx-translate/core';
 import { ModuleRegistry, AllCommunityModule, ValueFormatterParams } from 'ag-grid-community';
@@ -10,7 +11,6 @@ import { ApolloTestingController, ApolloTestingModule } from 'apollo-angular/tes
 
 import { PetQueryComponent } from './petquery.component';
 import { TabService } from '../../../core/services/tab/tab.service';
-import { PETS_QUERY } from '../../../models/pet.graphql';
 import { PetEntity } from '../../../models/pet.model';
 import { QueryBarComponent } from '../../../shared/query/query-bar/query-bar';
 import { GridPageRequest, QueryGridComponent } from '../../../shared/query/query-grid/query-grid';
@@ -29,7 +29,7 @@ describe('PetQueryComponent', () => {
   /** 以目前表格的取資料函式要一段資料，回傳送出的 GraphQL 變數 */
   const fetchPage = (request: GridPageRequest) => {
     component.pageFetcher()?.(request).subscribe();
-    const op = apollo.expectOne(PETS_QUERY);
+    const op = apollo.expectOne(component['listConfig'].query);
     const variables = op.operation.variables;
     op.flush({ data: { pets: { __typename: 'PetPage', total: 0, items: [] } } });
     return { variables };
@@ -102,11 +102,26 @@ describe('PetQueryComponent', () => {
       expect(variables).toEqual({ keyword: null, includeInactive: false, page: 0, size: 100, sort: null });
     });
 
+    it('查詢宣告並傳入 keyword、includeInactive、filters、sort、page、size，並取回 pets 的欄位', () => {
+      // print 對長參數列會換行並省略逗號，比對時忽略空白與逗號
+      const text = print(component['listConfig'].query).replace(/[\s,]/g, '');
+
+      expect(text).toContain('$keyword:String');
+      expect(text).toContain('$includeInactive:Boolean!=false');
+      expect(text).toContain('$filters:[ListFilter!]$sort:ListSort$page:Int!$size:Int!');
+      expect(text).toContain(
+        'pets(keyword:$keywordincludeInactive:$includeInactivefilters:$filterssort:$sortpage:$pagesize:$size)',
+      );
+      expect(text).toContain(
+        'items{pkpetIdnamestatussexspeciesUidvarietyUidmember{pkmemberIdname}species{pkspeciesIdname}variety{pknamefee}}',
+      );
+    });
+
     it('取資料函式回傳 items 與 total', async () => {
       const fetcher = component.pageFetcher();
       if (!fetcher) throw new Error('pageFetcher 應已建立');
       const page = firstValueFrom(fetcher(firstPage));
-      apollo.expectOne(PETS_QUERY).flush({
+      apollo.expectOne(component['listConfig'].query).flush({
         data: {
           pets: {
             __typename: 'PetPage',

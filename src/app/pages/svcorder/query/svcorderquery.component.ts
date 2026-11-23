@@ -7,8 +7,14 @@ import { LayoutComponent } from '../../../shared/layout/layout';
 import { QuerySuper } from '../../../core/super/query/query-super';
 import { formatAmount } from '../../../shared/pipes/amount/amount';
 import { todayString } from '../../../shared/utils/date';
-import { PAY_METHOD_LABEL, PayMethod, formatDateTime, svcorderStatusLabel } from '../../../models/svcorder.model';
-import { SVCORDER_LIST, SvcorderRow, svcorderDateArgs } from '../../../models/svcorder.graphql';
+import {
+  PAY_METHOD_LABEL,
+  PayMethod,
+  SvcorderRow,
+  formatDateTime,
+  svcorderStatusLabel,
+} from '../../../models/svcorder.model';
+import { graphQlList } from '../../../core/services/graphql/graphql-page';
 
 @Component({
   selector: 'app-svcorderquery',
@@ -19,7 +25,21 @@ import { SVCORDER_LIST, SvcorderRow, svcorderDateArgs } from '../../../models/sv
 })
 export class SvcorderQueryComponent extends QuerySuper<SvcorderRow> {
   protected override titleField: keyof SvcorderRow = 'svcorderId';
-  protected listConfig = SVCORDER_LIST;
+  /** 服務訂單列表（GraphQL `svcorders`）。參數規則見後端 repo `docs/contracts/api-conventions.md` §5「列表查詢」。 */
+  protected listConfig = graphQlList({
+    field: 'svcorders',
+    fields:
+      'pk svcorderId orderDate status notifyTime totalAmount createTime isNew payMethod appointment { pk appointmentId } pet { pk name } member { pk name }',
+    sortable: [
+      'status',
+      'orderDate',
+      'createTime',
+      'svcorderId',
+      'totalAmount',
+      'appointment.appointmentId',
+      'pet.name',
+    ],
+  });
 
   colDefs: ColDef<SvcorderRow>[] = [
     {
@@ -67,6 +87,7 @@ export class SvcorderQueryComponent extends QuerySuper<SvcorderRow> {
   orderDate = signal(todayString());
 
   protected searchArgs(): Record<string, unknown> {
-    return svcorderDateArgs(this.orderDate());
+    // 列出指定服務日期的全部訂單，含取消（svcorder.md D-1）
+    return { filters: [{ field: 'orderDate', op: 'EQ', value: this.orderDate() }] };
   }
 }

@@ -7,7 +7,7 @@ import { QueryDateComponent } from '../../../shared/query/query-date/query-date'
 import { QueryGridComponent } from '../../../shared/query/query-grid/query-grid';
 import { LayoutComponent } from '../../../shared/layout/layout';
 import { QuerySuper } from '../../../core/super/query/query-super';
-import { APPOINTMENT_LIST, appointmentDateArgs } from '../../../models/appointment.graphql';
+import { graphQlList } from '../../../core/services/graphql/graphql-page';
 import {
   APPOINTMENT_STATUS_LABEL,
   AppointmentEntity,
@@ -35,7 +35,16 @@ import { todayString } from '../../../shared/utils/date';
 })
 export class AppointmentQueryComponent extends QuerySuper<AppointmentEntity> {
   protected override titleField: keyof AppointmentEntity = 'appointmentId';
-  protected listConfig = APPOINTMENT_LIST;
+  /**
+   * 預約列表（GraphQL `appointments`，後端分頁）。參數規則見後端 repo `docs/contracts/api-conventions.md` §5「列表查詢」。
+   * 欄位與 `AppointmentDayService` 的查詢相同，需同步。
+   */
+  protected listConfig = graphQlList({
+    field: 'appointments',
+    fields:
+      'pk appointmentId petUid apptDate apptTime estMin svcPlace status pet { pk name member { pk name } species { pk name } variety { pk name } } items { pk svcType basicsvc { pk name } extrasvc { pk name } }',
+    sortable: ['status', 'apptDate', 'apptTime', 'appointmentId', 'svcPlace', 'estMin'],
+  });
 
   colDefs: ColDef<AppointmentEntity>[] = [
     {
@@ -77,6 +86,8 @@ export class AppointmentQueryComponent extends QuerySuper<AppointmentEntity> {
   }
 
   protected searchArgs(): Record<string, unknown> {
-    return appointmentDateArgs(this.apptDate());
+    // 指定日期時只列該日預約；日期為空字串時不篩選，列出全部（appointment.md D-1）
+    const apptDate = this.apptDate();
+    return apptDate ? { filters: [{ field: 'apptDate', op: 'EQ', value: apptDate }] } : {};
   }
 }

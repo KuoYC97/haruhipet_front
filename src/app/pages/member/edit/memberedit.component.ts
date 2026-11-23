@@ -17,11 +17,9 @@ import { EditGridComponent } from '../../../shared/edit/edit-grid/edit-grid';
 import { EditDialogComponent } from '../../../shared/edit/edit-dialog/edit-dialog';
 import { ColDef, ValueFormatterParams } from 'ag-grid-community';
 import { Apollo } from 'apollo-angular';
-import { graphQlPageFetcher, serverSortableColDefs } from '../../../core/services/graphql/graphql-page';
-import { PET_LIST } from '../../../models/pet.graphql';
+import { graphQlList, graphQlPageFetcher, serverSortableColDefs } from '../../../core/services/graphql/graphql-page';
 import { PetEntity } from '../../../models/pet.model';
-import { SVCORDER_LIST, SvcorderRow, svcorderHistoryArgs } from '../../../models/svcorder.graphql';
-import { formatDate, svcorderStatusLabel } from '../../../models/svcorder.model';
+import { SvcorderRow, formatDate, svcorderHistoryArgs, svcorderStatusLabel } from '../../../models/svcorder.model';
 import { formatAmount } from '../../../shared/pipes/amount/amount';
 import { QueryGridComponent } from '../../../shared/query/query-grid/query-grid';
 import { InputTextareaComponent } from '../../../shared/edit/forms/inputs/input-textarea/input-textarea';
@@ -71,11 +69,19 @@ export class MemberEditComponent extends EditSuper<MemberEntity> implements OnIn
   /** 唯讀頁籤查詢的會員；新增模式不查詢（C-5）。字串相同時不重新通知，切換檢視／編輯模式不會重查 */
   private historyPk = computed(() => (this.mode() === 'a' ? null : this.pk()));
 
+  /** 毛孩列表（GraphQL `pets`）。參數規則見後端 repo `docs/contracts/api-conventions.md` §5「列表查詢」。 */
+  private petListConfig = graphQlList({
+    field: 'pets',
+    fields: 'pk petId name status sex species { pk name } variety { pk name }',
+    sortable: ['status', 'petId', 'name', 'species.name', 'variety.name', 'sex', 'member.name'],
+    params: { keyword: 'String', includeInactive: 'Boolean! = false' },
+  });
+
   /** 「毛孩」頁籤：本會員名下毛孩，含停用（C-8），預設依毛孩編號 */
   petFetcher = computed(() => {
     const pk = this.historyPk();
     return pk
-      ? graphQlPageFetcher<PetEntity>(this.apollo, PET_LIST, {
+      ? graphQlPageFetcher<PetEntity>(this.apollo, this.petListConfig, {
           includeInactive: true,
           filters: [{ field: 'memberUid', op: 'EQ', value: pk }],
         })
@@ -100,14 +106,30 @@ export class MemberEditComponent extends EditSuper<MemberEntity> implements OnIn
           p.value === 'M' ? '男生' : p.value === 'F' ? '女生' : (p.value ?? ''),
       },
     ],
-    PET_LIST.sortable,
+    this.petListConfig.sortable,
   );
+
+  /** 服務訂單列表（GraphQL `svcorders`）。參數規則見後端 repo `docs/contracts/api-conventions.md` §5「列表查詢」。 */
+  private orderListConfig = graphQlList({
+    field: 'svcorders',
+    fields:
+      'pk svcorderId orderDate status notifyTime totalAmount createTime isNew payMethod appointment { pk appointmentId } pet { pk name } member { pk name }',
+    sortable: [
+      'status',
+      'orderDate',
+      'createTime',
+      'svcorderId',
+      'totalAmount',
+      'appointment.appointmentId',
+      'pet.name',
+    ],
+  });
 
   /** 「消費紀錄」頁籤：本會員的訂單，不含取消（C-7），預設依服務日期由新到舊 */
   orderFetcher = computed(() => {
     const pk = this.historyPk();
     return pk
-      ? graphQlPageFetcher<SvcorderRow>(this.apollo, SVCORDER_LIST, svcorderHistoryArgs('memberUid', pk))
+      ? graphQlPageFetcher<SvcorderRow>(this.apollo, this.orderListConfig, svcorderHistoryArgs('memberUid', pk))
       : undefined;
   });
 
@@ -134,7 +156,7 @@ export class MemberEditComponent extends EditSuper<MemberEntity> implements OnIn
         valueFormatter: (p: ValueFormatterParams<SvcorderRow, number>) => formatAmount(p.value),
       },
     ],
-    SVCORDER_LIST.sortable,
+    this.orderListConfig.sortable,
   );
 
   /** C-6：雙擊開啟毛孩編輯頁（檢視模式） */

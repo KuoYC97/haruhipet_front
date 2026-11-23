@@ -1,6 +1,53 @@
 import { InMemoryCache } from '@apollo/client';
 import { cacheConfig } from './apollo.config';
-import { PETS_QUERY } from '../../../models/pet.graphql';
+import { gql } from 'apollo-angular';
+
+/** 毛孩分頁查詢的樣本，只用來驗證快取合併規則 */
+const PETS_QUERY = gql`
+  query Pets(
+    $keyword: String
+    $includeInactive: Boolean! = false
+    $filters: [ListFilter!]
+    $sort: ListSort
+    $page: Int!
+    $size: Int!
+  ) {
+    pets(
+      keyword: $keyword
+      includeInactive: $includeInactive
+      filters: $filters
+      sort: $sort
+      page: $page
+      size: $size
+    ) {
+      total
+      items {
+        pk
+        petId
+        name
+        status
+        sex
+        speciesUid
+        varietyUid
+        member {
+          pk
+          memberId
+          name
+        }
+        species {
+          pk
+          speciesId
+          name
+        }
+        variety {
+          pk
+          name
+          fee
+        }
+      }
+    }
+  }
+`;
 
 describe('Apollo cacheConfig', () => {
   const page = (pk: string, name: string) => ({

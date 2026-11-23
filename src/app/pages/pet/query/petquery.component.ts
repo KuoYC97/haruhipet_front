@@ -5,7 +5,7 @@ import { QuerySuper } from '../../../core/super/query/query-super';
 import { ColDef, ValueFormatterParams } from 'ag-grid-community';
 import { LayoutComponent } from '../../../shared/layout/layout';
 import { PetEntity, PetStatus } from '../../../models/pet.model';
-import { PET_LIST } from '../../../models/pet.graphql';
+import { graphQlList } from '../../../core/services/graphql/graphql-page';
 
 @Component({
   selector: 'app-petquery',
@@ -16,7 +16,19 @@ import { PET_LIST } from '../../../models/pet.graphql';
   styleUrl: './petquery.component.scss',
 })
 export class PetQueryComponent extends QuerySuper<PetEntity> {
-  protected listConfig = PET_LIST;
+  /**
+   * 毛孩列表（GraphQL `pets`）。參數規則見後端 repo `docs/contracts/api-conventions.md` §5「列表查詢」。
+   *
+   * 欄位涵蓋開窗選取後各編輯頁讀取的欄位（`AppointmentPetRef`、`SvcorderPetRef`：`speciesUid`、`varietyUid`、
+   * `member.pk`、`variety.fee` 等），增減欄位前先確認那兩處。毛孩開窗（`pet-dialog`）有同樣一份欄位，需同步。
+   */
+  protected listConfig = graphQlList({
+    field: 'pets',
+    fields:
+      'pk petId name status sex speciesUid varietyUid member { pk memberId name } species { pk speciesId name } variety { pk name fee }',
+    sortable: ['status', 'petId', 'name', 'species.name', 'variety.name', 'sex', 'member.name'],
+    params: { keyword: 'String', includeInactive: 'Boolean! = false' },
+  });
 
   keyword = signal('');
 

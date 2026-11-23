@@ -7,7 +7,7 @@ import { TranslateModule } from '@ngx-translate/core';
 import { ApolloTestingController, ApolloTestingModule } from 'apollo-angular/testing';
 import { SvcorderQueryComponent } from './svcorderquery.component';
 import { TabService } from '../../../core/services/tab/tab.service';
-import { SVCORDERS_QUERY } from '../../../models/svcorder.graphql';
+import { print } from 'graphql';
 import { todayString } from '../../../shared/utils/date';
 
 ModuleRegistry.registerModules([AllCommunityModule]);
@@ -35,12 +35,22 @@ describe('SvcorderQueryComponent', () => {
     component
       .pageFetcher()?.({ page: 0, size: 100, sort: { colId: 'createTime', direction: 'asc' } })
       .subscribe();
-    const op = apollo.expectOne(SVCORDERS_QUERY);
+    const op = apollo.expectOne(component['listConfig'].query);
     op.flush({ data: { svcorders: { __typename: 'SvcorderPage', total: 0, items: [] } } });
     return op.operation.variables;
   }
 
   afterEach(() => apollo.verify());
+
+  it('查詢宣告並傳入 filters、sort、page、size，並取回 svcorders 的欄位', () => {
+    const text = print(setup().componentInstance['listConfig'].query).replace(/[\s,]/g, '');
+
+    expect(text).toContain('$filters:[ListFilter!]$sort:ListSort$page:Int!$size:Int!');
+    expect(text).toContain('svcorders(filters:$filterssort:$sortpage:$pagesize:$size)');
+    expect(text).toContain(
+      'items{pksvcorderIdorderDatestatusnotifyTimetotalAmountcreateTimeisNewpayMethodappointment{pkappointmentId}pet{pkname}member{pkname}}',
+    );
+  });
 
   it('預設以今天查詢訂單（含取消），依開單時間排序', () => {
     const fixture = setup();

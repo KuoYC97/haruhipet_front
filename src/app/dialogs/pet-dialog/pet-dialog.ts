@@ -7,7 +7,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { ColDef } from 'ag-grid-community';
 import { QueryGridComponent } from '../../shared/query/query-grid/query-grid';
 import { PetEntity } from '../../models/pet.model';
-import { PET_LIST } from '../../models/pet.graphql';
+import { graphQlList } from '../../core/services/graphql/graphql-page';
 import { ListDialogBase } from '../list-dialog-base';
 
 /**
@@ -35,7 +35,7 @@ import { ListDialogBase } from '../list-dialog-base';
  *
  * ```typescript
  * petDialog = PetDialogComponent;
- * // 回傳選取的毛孩（欄位見 models/pet.graphql.ts 的 PETS_QUERY：含 speciesUid、member、species、variety），取消回傳 null
+ * // 回傳選取的毛孩（欄位見元件內 listConfig：含 speciesUid、member、species、variety），取消回傳 null
  * ```
  */
 @Component({
@@ -51,7 +51,19 @@ export class PetDialogComponent extends ListDialogBase<PetEntity> {
 
   title = this.data?.title || '毛孩查詢';
   placeholder = '請輸入毛孩名稱、編號或飼主姓名搜尋…';
-  protected listConfig = PET_LIST;
+  /**
+   * 毛孩列表（GraphQL `pets`）。參數規則見後端 repo `docs/contracts/api-conventions.md` §5「列表查詢」。
+   *
+   * 欄位涵蓋開窗選取後各編輯頁讀取的欄位（`AppointmentPetRef`、`SvcorderPetRef`：`speciesUid`、`varietyUid`、
+   * `member.pk`、`variety.fee` 等），增減欄位前先確認那兩處。毛孩查詢頁（`petquery`）有同樣一份欄位，需同步。
+   */
+  protected listConfig = graphQlList({
+    field: 'pets',
+    fields:
+      'pk petId name status sex speciesUid varietyUid member { pk memberId name } species { pk speciesId name } variety { pk name fee }',
+    sortable: ['status', 'petId', 'name', 'species.name', 'variety.name', 'sex', 'member.name'],
+    params: { keyword: 'String', includeInactive: 'Boolean! = false' },
+  });
 
   colDefs: ColDef<PetEntity>[] = [
     { field: 'petId', headerName: '毛孩編號', minWidth: 100 },

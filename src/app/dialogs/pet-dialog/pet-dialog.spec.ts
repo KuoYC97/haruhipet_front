@@ -4,7 +4,7 @@ import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { AllCommunityModule, ModuleRegistry } from 'ag-grid-community';
 import { ApolloTestingController, ApolloTestingModule } from 'apollo-angular/testing';
 import { PetDialogComponent } from './pet-dialog';
-import { PETS_QUERY } from '../../models/pet.graphql';
+import { print } from 'graphql';
 
 ModuleRegistry.registerModules([AllCommunityModule]);
 
@@ -28,7 +28,7 @@ describe('PetDialogComponent', () => {
   /** 以目前表格的取資料函式要第 1 段資料，回傳送出的 GraphQL 變數 */
   function variablesOfFirstPage(dialog: PetDialogComponent) {
     dialog.pageFetcher()?.({ page: 0, size: 100, sort: null }).subscribe();
-    const op = apollo.expectOne(PETS_QUERY);
+    const op = apollo.expectOne(dialog['listConfig'].query);
     op.flush({ data: { pets: { __typename: 'PetPage', total: 0, items: [] } } });
     return op.operation.variables;
   }
@@ -77,12 +77,27 @@ describe('PetDialogComponent', () => {
     expect(variablesOfFirstPage(dialog)).toMatchObject({ keyword: null });
   });
 
+  it('查詢宣告並傳入 keyword、includeInactive、filters、sort、page、size，並取回 pets 的欄位', () => {
+    const { dialog } = setup();
+    const text = print(dialog['listConfig'].query).replace(/[\s,]/g, '');
+
+    expect(text).toContain(
+      '$keyword:String$includeInactive:Boolean!=false$filters:[ListFilter!]$sort:ListSort$page:Int!$size:Int!',
+    );
+    expect(text).toContain(
+      'pets(keyword:$keywordincludeInactive:$includeInactivefilters:$filterssort:$sortpage:$pagesize:$size)',
+    );
+    expect(text).toContain(
+      'items{pkpetIdnamestatussexspeciesUidvarietyUidmember{pkmemberIdname}species{pkspeciesIdname}variety{pknamefee}}',
+    );
+  });
+
   it('依表格排序欄位送出後端排序', () => {
     const { dialog } = setup();
     dialog
       .pageFetcher()?.({ page: 0, size: 100, sort: { colId: 'petId', direction: 'asc' } })
       .subscribe();
-    const op = apollo.expectOne(PETS_QUERY);
+    const op = apollo.expectOne(dialog['listConfig'].query);
     expect(op.operation.variables['sort']).toEqual({ field: 'petId', direction: 'ASC' });
     op.flush({ data: { pets: { __typename: 'PetPage', total: 0, items: [] } } });
   });

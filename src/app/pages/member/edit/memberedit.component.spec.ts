@@ -12,8 +12,7 @@ import { MemberEditComponent } from './memberedit.component';
 import { ApiService } from '../../../core/services/api/api.service';
 import { TabService } from '../../../core/services/tab/tab.service';
 import { MemberEntity, MemberStatus } from '../../../models/member.model';
-import { PETS_QUERY } from '../../../models/pet.graphql';
-import { SVCORDERS_QUERY, SvcorderRow } from '../../../models/svcorder.graphql';
+import { SvcorderRow } from '../../../models/svcorder.model';
 
 function memberRow(status: MemberStatus, ver = 3): MemberEntity {
   return { pk: '123', name: '王小明', mobilePhone: '0912345678', status, ver, emrs: [] };
@@ -166,7 +165,7 @@ describe('MemberEditComponent', () => {
 
       component.petFetcher()!(request).subscribe();
 
-      const op = apollo.expectOne(PETS_QUERY);
+      const op = apollo.expectOne(component['petListConfig'].query);
       expect(op.operation.variables).toMatchObject({
         includeInactive: true,
         filters: [{ field: 'memberUid', op: 'EQ', value: '123' }],
@@ -181,7 +180,7 @@ describe('MemberEditComponent', () => {
 
       component.orderFetcher()!(request).subscribe();
 
-      expect(apollo.expectOne(SVCORDERS_QUERY).operation.variables).toMatchObject({
+      expect(apollo.expectOne(component['orderListConfig'].query).operation.variables).toMatchObject({
         filters: [
           { field: 'memberUid', op: 'EQ', value: '123' },
           { field: 'status', op: 'NE', value: 'CANCELLED' },

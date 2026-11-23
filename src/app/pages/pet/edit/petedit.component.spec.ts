@@ -12,7 +12,7 @@ import { ApiService } from '../../../core/services/api/api.service';
 import { TabService } from '../../../core/services/tab/tab.service';
 import { PetEntity } from '../../../models/pet.model';
 import { SpeciesEntity } from '../../../models/species.model';
-import { SVCORDERS_QUERY, SvcorderRow } from '../../../models/svcorder.graphql';
+import { SvcorderRow } from '../../../models/svcorder.model';
 import { SpeciesOptionsService } from '../../../models/species.graphql';
 
 const DOG: SpeciesEntity = {
@@ -418,7 +418,7 @@ describe('PetEditComponent', () => {
 
       component.orderFetcher()!({ page: 0, size: 100, sort: null }).subscribe();
 
-      expect(apollo.expectOne(SVCORDERS_QUERY).operation.variables).toMatchObject({
+      expect(apollo.expectOne(component['orderListConfig'].query).operation.variables).toMatchObject({
         filters: [
           { field: 'petUid', op: 'EQ', value: 'pk_pet' },
           { field: 'status', op: 'NE', value: 'CANCELLED' },

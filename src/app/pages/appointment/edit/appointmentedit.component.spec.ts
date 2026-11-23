@@ -8,7 +8,7 @@ import { BehaviorSubject, Subject, of } from 'rxjs';
 import { AllCommunityModule, ModuleRegistry } from 'ag-grid-community';
 import { AppointmentEditComponent } from './appointmentedit.component';
 import { ApiService } from '../../../core/services/api/api.service';
-import { AppointmentDayService } from '../../../models/appointment.graphql';
+import { AppointmentDayService } from '../../../core/services/appointment/appointment-day.service';
 import { TabService } from '../../../core/services/tab/tab.service';
 import { AppointmentEntity, AppointmentStatus } from '../../../models/appointment.model';
 

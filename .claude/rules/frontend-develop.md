@@ -42,7 +42,7 @@ Spec 區塊定義、寫作規則（各區塊要放什麼、D-2 欄位表固定�
 | Spec區塊 | 產出 |
 |---|---|
 | B（主表/子表） | `src/app/models/xxx.model.ts`：`XxxEntity` + `xxxFormGroup(fb)`；子表為巢狀陣列，型別名依 `.claude/rules/naming.md` 的 `{主表}{子概念}Entity`（例：`basicsvc_price` → `BasicsvcPriceEntity`），不要一律叫 `XxxItemEntity` |
-| D-1 | `src/app/pages/xxx/query/xxxquery.component.ts` extends `QuerySuper<XxxEntity>`，`colDefs` 依 Grid顯示欄位表產生；提供 `listConfig` 與 `searchArgs()`（篩選條件）。查詢定義（GraphQL 查詢與 `XXX_LIST`）放 `src/app/models/xxx.graphql.ts`，樣板為 `pet.graphql.ts`；後端須有對應的 GraphQL 列表查詢 |
+| D-1 | `src/app/pages/xxx/query/xxxquery.component.ts` extends `QuerySuper<XxxEntity>`，`colDefs` 依 Grid顯示欄位表產生；提供 `listConfig` 與 `searchArgs()`（篩選條件）。查詢定義在元件內以 `graphQlList()` 組出，樣板為 `adminquery.component.ts`；後端須有對應的 GraphQL 列表查詢 |
 | D-2 | `src/app/pages/xxx/edit/xxxedit.component.ts` extends `EditSuper<XxxEntity>`，`form = xxxFormGroup(this.fb)`；有子表則 override `setFormData()` |
 | D-3 | `src/app/dialogs/xxx-dialog/xxx-dialog.ts` |
 | E | 不產生新程式碼；只在 Spec 標明有例外路徑時額外寫 API method |

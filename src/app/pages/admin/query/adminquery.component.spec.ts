@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Router, ActivatedRoute } from '@angular/router';
 import { firstValueFrom, of } from 'rxjs';
+import { print } from 'graphql';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { TranslateModule } from '@ngx-translate/core';
 import { ModuleRegistry, AllCommunityModule, ValueFormatterParams } from 'ag-grid-community';
@@ -93,6 +94,19 @@ describe('AdminQueryComponent', () => {
 
       const { variables } = fetchPage(firstPage);
       expect(variables).toEqual({ keyword: null, includeInactive: false, page: 0, size: 100, sort: null });
+    });
+
+    it('查詢宣告並傳入 keyword、includeInactive、filters、sort、page、size，並取回 admins 的欄位', () => {
+      // print 對長參數列會換行並省略逗號，比對時忽略空白與逗號
+      const text = print(component['listConfig'].query).replace(/[\s,]/g, '');
+
+      expect(text).toContain('$keyword:String');
+      expect(text).toContain('$includeInactive:Boolean!=false');
+      expect(text).toContain('$filters:[ListFilter!]$sort:ListSort$page:Int!$size:Int!');
+      expect(text).toContain(
+        'admins(keyword:$keywordincludeInactive:$includeInactivefilters:$filterssort:$sortpage:$pagesize:$size)',
+      );
+      expect(text).toContain('items{pkaccountnamestatus}');
     });
 
     it('取資料函式回傳 items 與 total', async () => {

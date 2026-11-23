@@ -36,7 +36,7 @@ Query 頁面繼承 `QuerySuper<T>`（`core/super/query/query-super.ts`），Edit
 
 > **Code Review 提醒**：審查涉及 `QuerySuper`/`EditSuper` 的程式碼時，不要因為不了解這個繼承設計就建議拆掉或抽 Service，除非真的發現重複業務邏輯（單純架構上的重複，如兩者都各自實作一份路由/分頁邏輯，是可以指出的，但不等於「應該抽 Service」）。
 
-**列表查詢走 GraphQL**：`QuerySuper` 以 GraphQL 後端分頁取資料，子類別提供 `listConfig`（查詢定義）與 `searchArgs()`（篩選條件），`app-query-grid` 傳 `[pageFetcher]`、`[colDefs]="gridColDefs"`。開窗元件繼承 `ListDialogBase<T>`（`dialogs/list-dialog-base.ts`），同樣後端分頁。查詢定義放 `models/{module}.graphql.ts`；下拉、選單等不分頁的整份資料由同檔的 `XxxOptionsService` 提供。Apollo 設定見 `core/services/graphql/apollo.config.ts`；後端分工規則見後端 repo `docs/contracts/api-conventions.md` §5。
+**列表查詢走 GraphQL**：`QuerySuper` 以 GraphQL 後端分頁取資料，子類別提供 `listConfig`（查詢定義）與 `searchArgs()`（篩選條件），`app-query-grid` 傳 `[pageFetcher]`、`[colDefs]="gridColDefs"`。開窗元件繼承 `ListDialogBase<T>`（`dialogs/list-dialog-base.ts`），同樣後端分頁。查詢定義在元件內以 `graphQlList()`（`core/services/graphql/graphql-page.ts`）組出，只寫查詢名稱、欄位、排序與額外參數，樣板為 `pages/admin/query/adminquery.component.ts`；下拉、選單等不分頁的整份資料由 `XxxOptionsService` 提供。Apollo 設定見 `core/services/graphql/apollo.config.ts`；後端分工規則見後端 repo `docs/contracts/api-conventions.md` §5。
 
 `EditSuper` 對後端 REST API 的呼叫路徑由基底類別依模組名自動組出，頁面不自己寫路徑；`QuerySuper` 也從網址切出模組名（`basePath`），用於開新增、編輯分頁的路徑。兩個基底類別**各有一份彼此獨立的實作**（`query-super.ts`、`edit-super.ts` 的 `basePath`，`EditSuper` 不繼承 `QuerySuper`）：
 

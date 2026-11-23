@@ -8,7 +8,6 @@ import { ApolloTestingController, ApolloTestingModule } from 'apollo-angular/tes
 import { AppointmentQueryComponent } from './appointmentquery.component';
 import { TabService } from '../../../core/services/tab/tab.service';
 import { print } from 'graphql';
-import { todayString } from '../../../shared/utils/date';
 
 ModuleRegistry.registerModules([AllCommunityModule]);
 
@@ -48,10 +47,9 @@ describe('AppointmentQueryComponent', () => {
     expect(text).toContain('items{pkappointmentIdpetUidapptDateapptTimeestMinsvcPlacestatuspet{pkname');
   });
 
-  it('預設以今天查詢預約，不指定排序（由後端依日期、時間排序）', () => {
+  it('預設不帶日期篩選，查詢全部預約，不指定排序（由後端依日期、時間排序）', () => {
     const fixture = setup();
     expect(variablesOfFirstPage(fixture.componentInstance)).toEqual({
-      filters: [{ field: 'apptDate', op: 'EQ', value: todayString() }],
       page: 0,
       size: 100,
       sort: null,

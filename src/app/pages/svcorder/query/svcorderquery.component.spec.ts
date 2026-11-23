@@ -8,7 +8,6 @@ import { ApolloTestingController, ApolloTestingModule } from 'apollo-angular/tes
 import { SvcorderQueryComponent } from './svcorderquery.component';
 import { TabService } from '../../../core/services/tab/tab.service';
 import { print } from 'graphql';
-import { todayString } from '../../../shared/utils/date';
 
 ModuleRegistry.registerModules([AllCommunityModule]);
 
@@ -37,11 +36,9 @@ describe('SvcorderQueryComponent', () => {
     return fixture;
   }
 
-  /** 以目前表格的取資料函式要第 1 段資料（依開單時間排序），回傳送出的 GraphQL 變數 */
+  /** 以目前表格的取資料函式要第 1 段資料（未指定排序），回傳送出的 GraphQL 變數 */
   function variablesOfFirstPage(component: SvcorderQueryComponent) {
-    component
-      .pageFetcher()?.({ page: 0, size: 100, sort: { colId: 'createTime', direction: 'asc' } })
-      .subscribe();
+    component.pageFetcher()?.({ page: 0, size: 100, sort: null }).subscribe();
     const op = apollo.expectOne(component['listConfig'].query);
     op.flush({ data: { svcorders: { __typename: 'SvcorderPage', total: 0, items: [] } } });
     return op.operation.variables;
@@ -59,13 +56,12 @@ describe('SvcorderQueryComponent', () => {
     );
   });
 
-  it('預設以今天查詢訂單（含取消），依開單時間排序', () => {
+  it('預設不帶日期篩選，查詢全部訂單（含取消），不指定排序（由後端依服務日期由新到舊）', () => {
     const fixture = setup();
     expect(variablesOfFirstPage(fixture.componentInstance)).toEqual({
-      filters: [{ field: 'orderDate', op: 'EQ', value: todayString() }],
       page: 0,
       size: 100,
-      sort: { field: 'createTime', direction: 'ASC' },
+      sort: null,
     });
   });
 
@@ -81,7 +77,7 @@ describe('SvcorderQueryComponent', () => {
     });
   });
 
-  it('按「顯示全部」後，清空日期並以不帶篩選條件查詢（排序仍依開單時間）', () => {
+  it('按「顯示全部」後，清空日期並以不帶篩選條件查詢（仍不指定排序）', () => {
     const fixture = setup();
     const all = fixture.nativeElement.querySelector('[data-testid="query-all"]') as HTMLButtonElement;
     all.click();
@@ -92,7 +88,7 @@ describe('SvcorderQueryComponent', () => {
     expect(dateInput.value).toBe('');
     const variables = variablesOfFirstPage(fixture.componentInstance);
     expect(variables['filters']).toBeUndefined();
-    expect(variables['sort']).toEqual({ field: 'createTime', direction: 'ASC' });
+    expect(variables['sort']).toBeNull();
   });
 
   it('頁籤保存了日期時，回到查詢頁沿用該日期（含「全部」的空字串）', () => {
@@ -108,7 +104,7 @@ describe('SvcorderQueryComponent', () => {
     variablesOfFirstPage(fixture.componentInstance);
 
     expect(tabService.updateTab).toHaveBeenCalledWith('/svcorder/query', {
-      backupdata: { orderDate: todayString() },
+      backupdata: { orderDate: '' },
     });
   });
 });

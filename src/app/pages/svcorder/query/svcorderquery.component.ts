@@ -8,7 +8,6 @@ import { QueryGridComponent } from '../../../shared/query/query-grid/query-grid'
 import { LayoutComponent } from '../../../shared/layout/layout';
 import { QuerySuper } from '../../../core/super/query/query-super';
 import { formatAmount } from '../../../shared/pipes/amount/amount';
-import { todayString } from '../../../shared/utils/date';
 import {
   PAY_METHOD_LABEL,
   PayMethod,
@@ -61,7 +60,6 @@ export class SvcorderQueryComponent extends QuerySuper<SvcorderRow> {
       field: 'createTime',
       headerName: '開單時間',
       maxWidth: 130,
-      sort: 'asc',
       valueFormatter: (p: ValueFormatterParams<SvcorderRow, string>) => formatDateTime(p.value, true),
     },
     { field: 'svcorderId', headerName: '訂單編號', maxWidth: 130 },
@@ -93,8 +91,8 @@ export class SvcorderQueryComponent extends QuerySuper<SvcorderRow> {
     },
   ];
 
-  /** 日期篩選，預設今天；空字串代表全部（svcorder.md D-1「搜尋」） */
-  orderDate = signal(todayString());
+  /** 日期篩選，預設空字串（全部）（svcorder.md D-1「搜尋」） */
+  orderDate = signal('');
 
   protected override filterSignals() {
     return { orderDate: this.orderDate };

@@ -44,7 +44,7 @@
 
 ### D-1. 查詢頁面：SvcorderQueryComponent
 
-**搜尋**：右側插槽放日期篩選（`app-query-date`）與「顯示全部」按鈕。日期預設今天，列出該日全部訂單（含取消）；按「顯示全部」清空日期並不帶篩選條件查詢。
+**搜尋**：右側插槽放日期篩選（`app-query-date`）與「顯示全部」按鈕。日期預設空，列出全部訂單；選定日期則列該日全部訂單（含取消）；按「顯示全部」清空日期並不帶篩選條件查詢。
 
 **Grid 顯示欄位表**
 
@@ -52,7 +52,7 @@
 |---|---|---|
 | status | 狀態 | 格式化：依 C-2 顯示服務中、待取件、已結帳、取消 |
 | orderDate | 服務日期 | 無 |
-| createTime | 開單時間 | 預設排序(asc)；格式化：`HH:mm` |
+| createTime | 開單時間 | 格式化：`HH:mm` |
 | svcorderId | 訂單編號 | 無 |
 | appointment.appointmentId | 來源預約 | 無來源預約時顯示「現場」 |
 | pet.name | 毛孩 | 無 |
@@ -159,7 +159,7 @@ Dialog 編輯欄位表
 
 | 動作 | Method | 路徑 | Request | Response |
 |---|---|---|---|---|
-| 取得列表 | POST | /graphql（`svcorders`） | `filters`、`sort`、`page`、`size`；可篩選、排序的欄位見後端 `SvcorderBase`／`SvcorderQry` 的標註（另可依開單時間 `createTime` 排序）。本模組查詢頁指定日期時以 `orderDate` EQ 篩選該日全部訂單（含取消），按「顯示全部」時不帶 `filters`；兩者皆依開單時間由早到晚；`pet` 編輯頁「美容紀錄」以 `petUid`、`member` 編輯頁「消費紀錄」以 `memberUid` 篩選，兩者皆以 `status` NE `CANCELLED` 排除取消 | `{ items, total }`，每筆帶 `appointment`（`appointmentId`）、`pet`、`member` 的名稱；未給 `sort` 時依服務日期由新到舊。共用規則見後端 repo `docs/contracts/api-conventions.md` §5 |
+| 取得列表 | POST | /graphql（`svcorders`） | `filters`、`sort`、`page`、`size`；可篩選、排序的欄位見後端 `SvcorderBase`／`SvcorderQry` 的標註（另可依開單時間 `createTime` 排序）。本模組查詢頁指定日期時以 `orderDate` EQ 篩選該日全部訂單（含取消），按「顯示全部」時不帶 `filters`；兩者皆不帶 `sort`，由後端預設排序；`pet` 編輯頁「美容紀錄」以 `petUid`、`member` 編輯頁「消費紀錄」以 `memberUid` 篩選，兩者皆以 `status` NE `CANCELLED` 排除取消 | `{ items, total }`，每筆帶 `appointment`（`appointmentId`）、`pet`、`member` 的名稱；未給 `sort` 時依服務日期由新到舊，同日依開單先後由新到舊。共用規則見後端 repo `docs/contracts/api-conventions.md` §5 |
 | 取得新增初始值 | GET | /svcorder/create | `petUid`（選填） | SvcorderEntity（預設：status='OPEN'、orderDate=今天、discount=0、totalAmount=0、items=[]、styles=[]、ver=null）。帶 `petUid` 時另依 [svcorder.dbml](./svcorder.dbml) Table Note「開單」第 3 項帶出 `pet`、`member`、`isNew`、`styles`；前端在新增模式選定毛孩、或依 C-3 換毛孩時呼叫，以回傳值覆蓋這四項 |
 | 載入單筆 | GET | /svcorder/{pk} | - | SvcorderEntity，帶 `appointment`、`pet`（含 `species`、`variety`）、`member`、`items`、`styles` |
 | 儲存（新增+修改） | POST | /svcorder/save | SvcorderEntity，`items`、`styles` 整包送出（未出現的既有列視為刪除） | SvcorderEntity；標題欄位為 `svcorderId`，查詢頁與編輯頁元件覆寫 `titleField`。不接受以本端點變更 `status`、`notifyTime`、`payMethod`；`totalAmount` 由後端重算。違反 Table Note 所列檢查回 400 |

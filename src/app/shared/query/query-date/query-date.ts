@@ -17,10 +17,11 @@ import { TranslateModule } from '@ngx-translate/core';
  * ```
  *
  * ```typescript
- * apptDate = signal(todayString());
+ * apptDate = signal('');
  *
  * protected searchArgs() {
- *   return { filters: [{ field: 'apptDate', op: 'EQ', value: this.apptDate() }] };
+ *   const apptDate = this.apptDate();
+ *   return apptDate ? { filters: [{ field: 'apptDate', op: 'EQ', value: apptDate }] } : {};
  * }
  * ```
  */

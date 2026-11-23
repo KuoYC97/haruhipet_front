@@ -17,7 +17,6 @@ import {
   SvcPlace,
   itemSvcName,
 } from '../../../models/appointment.model';
-import { todayString } from '../../../shared/utils/date';
 
 @Component({
   selector: 'app-appointmentquery',
@@ -76,10 +75,10 @@ export class AppointmentQueryComponent extends QuerySuper<AppointmentEntity> {
     },
   ];
 
-  /** 日期篩選，預設今天；空字串代表全部（appointment.md 開發前置 2） */
-  apptDate = signal(todayString());
+  /** 日期篩選，預設空字串（全部）（appointment.md 開發前置 2） */
+  apptDate = signal('');
 
-  /** 「全部」：清空日期並查詢，未指定排序時由後端依預約日期、預約時間遞增 */
+  /** 「全部」：清空日期並查詢，未指定排序時由後端依預約日期由新到舊、同日依預約時間由早到晚 */
   onAll() {
     this.apptDate.set('');
     this.fetchGridData();

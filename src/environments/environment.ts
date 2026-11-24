@@ -1,4 +1,4 @@
 export const environment = {
   production: true,
-  apiUrl: 'http://192.0.2.10:6021', // 正式環境後端
+  apiUrl: '/api', // 同網域路徑，由 vercel.json 轉發到後端
 };

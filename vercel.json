@@ -1,0 +1,9 @@
+{
+  "installCommand": "npm ci",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist/haruhipet_angular/browser",
+  "rewrites": [
+    { "source": "/api/:path*", "destination": "https://REPLACE_WITH_RENDER_HOST/:path*" },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}

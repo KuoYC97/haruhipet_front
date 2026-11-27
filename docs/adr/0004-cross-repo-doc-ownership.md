@@ -18,7 +18,7 @@
 
 **兩個配套規則**：
 
-1. **session 分工**：各 repo 各自開 session，不做跨 repo 單一 session。兩個 repo 的上層目錄不是 git repo，在那裡開 session 兩邊的 `CLAUDE.md` 都不會載入，要放根層索引就得放進無法版控的目錄；兩個 repo 也有各自的 GitLab remote 與 CI，commit 本來就不可能跨 repo。
+1. **session 分工**：各 repo 各自開 session，不做跨 repo 單一 session。兩個 repo 的上層目錄不是 git repo，在那裡開 session 兩邊的 `CLAUDE.md` 都不會載入，要放根層索引就得放進無法版控的目錄；兩個 repo 也有各自的 GitHub remote 與 CI，commit 本來就不可能跨 repo。
 2. **todo 清單雙向登記**：前端 session 發現的後端問題登記在後端 `docs/backend-todo.md`，後端 session 發現的前端問題登記在前端 `docs/frontend-todo.md`。沒有這個管道，「一方發現另一方的問題」就得靠人工轉貼，流程會斷。
 
 **為什麼不複製兩份**：兩個 repo 沒有共同父 repo，複製只能靠人工同步。而最需要雙邊一致的正是 `ADR 0003`——那份文件自己就記載了「前端路由 `basic` 與後端 `@RequestMapping("/basicsvc")` 對不起來，導致整個模組 API 從一開始就 404」。讓它分歧是最壞的情況。因此一律單邊 SSOT ＋ 另一邊放指標。

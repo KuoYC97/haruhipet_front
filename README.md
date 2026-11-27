@@ -30,6 +30,23 @@ Angular（Standalone）、Angular Material、PrimeNG、Tailwind CSS、AG Grid、
 
 瀏覽器只連同網域的 `/api`，由 Vercel 轉發到後端，因此登入 Cookie（`HttpOnly`、`SameSite=Strict`）與前端同站，後端不需要為跨站另外處理。
 
+## 用 Docker 執行
+
+需要先啟動後端（見後端 repo 的 `README.md`）。
+
+```bash
+docker build -t haruhipet-front .
+docker run --rm -p 4200:80 haruhipet-front
+```
+
+開啟 `http://localhost:4200`。容器內的 nginx 把 `/api` 轉發到 `BACKEND_URL`。
+
+| 情境 | 做法 |
+|---|---|
+| 後端在本機（預設 `http://host.docker.internal:6021`） | Docker Desktop 直接可用；Linux 在 `docker run` 加 `--add-host=host.docker.internal:host-gateway` |
+| 後端在其他位置 | 加 `-e BACKEND_URL=<後端網址>`（結尾不加斜線），且該後端的 `CORS_ALLOWED_ORIGINS` 要包含瀏覽器開啟的網址 |
+| 換用其他埠號 | 後端的 `CORS_ALLOWED_ORIGINS` 要包含該網址（預設只允許 `http://localhost:4200`） |
+
 ## 開發
 
 開發規則見 `CLAUDE.md`（索引）與 `.claude/rules/`；業務詞彙見 `CONTEXT.md`。

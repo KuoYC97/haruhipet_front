@@ -15,7 +15,7 @@
 ## 自動化執行
 
 - commit 前：`.husky/pre-commit` 觸發 `lint-staged`，檢查項目以 `lint-staged.config.js` 為準。
-- CI：repo 上層的 `.gitlab-ci.yml`（`unittest`、`lint` job）。
+- CI：`.github/workflows/ci.yml`（lint、測試、建置）。
 
 ## Jest 單元測試規範
 

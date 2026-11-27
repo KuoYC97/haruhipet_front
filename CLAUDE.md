@@ -23,9 +23,7 @@ HaruhiPet ERP（寵物美容/店務 ERP）。業務詞彙見 `CONTEXT.md`。
 | 業務詞彙表 | `CONTEXT.md`（repo 根目錄） |
 | 重大決策紀錄（ADR） | `docs/adr/` |
 | 業務文件讀法（探索前先讀哪些、用詞不漂移） | `docs/agents/domain.md` |
-| 後端待辦清單（前端發現的後端問題） | 後端 repo `docs/backend-todo.md` |
 | 前後端 API 契約（路徑慣例／status 語意／認證機制） | 後端 repo `docs/contracts/api-conventions.md` |
-| 前端待辦清單（既有技術債、本版不含） | `docs/frontend-todo.md` |
 | 模組規格文件與 DBML（寫法見 `spec-format.md`） | `docs/specs/{module}/{module}.md`、`docs/specs/{module}/{module}.dbml` |
 | Spec → 前端程式碼產出規則（含 Spec-元件對應表） | `.claude/rules/frontend-develop.md` |
 
@@ -57,7 +55,7 @@ HaruhiPet ERP（寵物美容/店務 ERP）。業務詞彙見 `CONTEXT.md`。
 
 ## 驗證與機密
 
-- 自動化檢查：commit 前由 `.husky/pre-commit` 觸發 `lint-staged`（`lint-staged.config.js`），CI 設定在 repo 上層 `.gitlab-ci.yml`。驗證標準見 `.claude/rules/testing-qa.md`。
+- 自動化檢查：commit 前由 `.husky/pre-commit` 觸發 `lint-staged`（`lint-staged.config.js`），CI 設定在 `.github/workflows/ci.yml`（lint、測試、建置）。驗證標準見 `.claude/rules/testing-qa.md`。
 - 環境變數與密鑰：讀取 `src/environments/*.ts` 等設定檔時，不將實際密鑰值（API 金鑰、密碼、token）輸出到對話、log 或其他檔案；如需調整設定，只改結構，不揭露既有機密值。
 
 ## 任務編排

@@ -116,7 +116,7 @@ Dialog 編輯欄位表
 3. **`GET /extrasvc/{pk}`** 帶出 `prices`。
 4. **`POST /extrasvc/save`**：`prices` 整包送出（未出現在清單的既有列視為刪除）；違反 [extrasvc.dbml](./extrasvc.dbml) Table Note 所列檢查一律回 400，訊息指出是哪一筆。response 的標題欄位為 `name`。
 5. **`POST /extrasvc/status`（新增）**：body `{ pk, status, ver }`，`status` 為 `ACTIVE` 或 `INACTIVE`；只改 `status`，不處理 `prices`；`ver` 與資料庫不符回 409；成功回更新後的完整 `ExtrasvcEntity`。
-6. **路徑更名**：目前後端為 `@RequestMapping("/extra")`，須改為 `/extrasvc`，並與前端路由 `extra` → `extrasvc` 同批部署，進度見 `docs/frontend-todo.md`。
+6. **路徑更名**：目前後端為 `@RequestMapping("/extra")`，須改為 `/extrasvc`，並與前端路由 `extra` → `extrasvc` 同批部署。
 
 ## F. 待確認事項總表
 

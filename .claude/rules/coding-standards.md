@@ -14,7 +14,7 @@
 
 - **比官方更嚴格**：禁止使用 `Subject`、`BehaviorSubject`、`ReplaySubject`（除非有明確理由且與使用者討論過）。Angular 官方不禁止這三者，本專案刻意收斂成 Signal-first，減少「同一份狀態兩套機制維護」的風險。
 - 絕對禁止巢狀訂閱（`.subscribe()` 內部再呼叫 `.subscribe()`）；非 `HttpClient` 的長期訂閱，新增/修改時必須在不再需要時退訂：一般用 `takeUntilDestroyed()`；在 `effect` 內依 signal input 建立的訂閱，用 `effect` 的 `onCleanup`。
-- `EditSuper`/`QuerySuper` 對 HTTP 呼叫多數直接 `.subscribe()`（HTTP 為 one-shot，不需退訂）；既有 `dialogRef.afterClosed().subscribe()`/`valueChanges.subscribe()` 未加 `takeUntilDestroyed` 的現況見 `docs/frontend-todo.md`，此規則不追溯既有程式碼。
+- `EditSuper`/`QuerySuper` 對 HTTP 呼叫多數直接 `.subscribe()`（HTTP 為 one-shot，不需退訂）；既有 `dialogRef.afterClosed().subscribe()`/`valueChanges.subscribe()` 未加 `takeUntilDestroyed`，此規則不追溯既有程式碼。
 
 ## 第三方套件型別化（`angular-developer` skill 未涵蓋）
 

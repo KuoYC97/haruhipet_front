@@ -169,7 +169,7 @@ Dialog 編輯欄位表
 | 取消 | POST | /svcorder/status | `{ pk, status, ver }` | 更新後的完整 SvcorderEntity；只允許 OPEN→CANCELLED，其餘回 400；`ver` 不符回 409 |
 | 查建議價 | GET | /svcorder/suggestprice | `petUid`、`itemType`（BASIC／EXTRA）、`svcUid`（基本或加價服務的 pk） | `{ price, unit, unitQty }`，基本服務與查無時皆為 null；加價服務帶命中級距的 `unit`、`unitQty`。規則見 `basicsvc.md` C-7、`extrasvc.md` C-8 |
 
-**建議價只由後端計算**：手動新增明細（C-4）呼叫 `/svcorder/suggestprice`；`/svcorder/fromappointment` 內部沿用同一個計價 Service（後端 `docs/backend-todo.md`「計價邏輯」列）。前端不自行查價。`unit`、`unitQty` 由後端於寫入 EXTRA 明細時快照，不信任前端送來的值。
+**建議價只由後端計算**：手動新增明細（C-4）呼叫 `/svcorder/suggestprice`；`/svcorder/fromappointment` 內部沿用同一個計價 Service。前端不自行查價。`unit`、`unitQty` 由後端於寫入 EXTRA 明細時快照，不信任前端送來的值。
 
 ## F. 待確認事項總表
 

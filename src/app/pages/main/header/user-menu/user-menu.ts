@@ -29,17 +29,19 @@ import { LoginService } from '../../../../core/services/login/login.service';
         }
       </div>
 
-      <button mat-menu-item (click)="$event.stopPropagation(); isLanguageOpen.set(!isLanguageOpen())">
-        <div class="lang-toggle-wrapper">
-          <mat-icon class="text-gray-700">language</mat-icon>
-          <span>切換語言 / Language</span>
-          <mat-icon [class.rotate-180]="isLanguageOpen()">expand_more</mat-icon>
-        </div>
-      </button>
+      @if (isLanguageSwitchEnabled) {
+        <button mat-menu-item (click)="$event.stopPropagation(); isLanguageOpen.set(!isLanguageOpen())">
+          <div class="lang-toggle-wrapper">
+            <mat-icon class="text-gray-700">language</mat-icon>
+            <span>切換語言 / Language</span>
+            <mat-icon [class.rotate-180]="isLanguageOpen()">expand_more</mat-icon>
+          </div>
+        </button>
 
-      @if (isLanguageOpen()) {
-        <button mat-menu-item class="sub-option" (click)="changeLang('zh-TW')">繁體中文 (ZH)</button>
-        <button mat-menu-item class="sub-option" (click)="changeLang('en')">English (EN)</button>
+        @if (isLanguageOpen()) {
+          <button mat-menu-item class="sub-option" (click)="changeLang('zh-TW')">繁體中文 (ZH)</button>
+          <button mat-menu-item class="sub-option" (click)="changeLang('en')">English (EN)</button>
+        }
       }
 
       <button mat-menu-item class="gap-1" (click)="onLogout()">
@@ -89,6 +91,8 @@ export class UserMenuComponent {
   private loginService = inject(LoginService);
   translate = inject(TranslateService);
 
+  /** 語言切換停用中。日期元件固定繁中，改為 true 前需先讓日期設定跟隨語言 */
+  protected readonly isLanguageSwitchEnabled: boolean = false;
   isLanguageOpen = signal(false);
   userInfo = this.loginService.userInfo;
 

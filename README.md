@@ -9,6 +9,14 @@ HaruhiPet ERP（寵物美容／店務 ERP）前端，Angular Standalone 專案�
 
 後端部署在免費方案，服務重新啟動需要數分鐘。期間登入可能失敗，請稍候再試一次。
 
+| 美容排程（主頁） | 預約查詢 |
+|---|---|
+| ![美容排程：當日預約統計、日期選擇與預約列表](docs/screenshots/main.png) | ![預約查詢：預約清單表格](docs/screenshots/appointment-query.png) |
+
+| 服務訂單 | 會員資料 |
+|---|---|
+| ![服務訂單：訂單資料與服務明細](docs/screenshots/svcorder.png) | ![會員資料：基本資料與毛孩清單](docs/screenshots/member.png) |
+
 ## 功能範圍
 
 - 會員與寵物資料

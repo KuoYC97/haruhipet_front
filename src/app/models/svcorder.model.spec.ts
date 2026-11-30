@@ -170,9 +170,9 @@ describe('itemUnitLabel（明細計價單位顯示）', () => {
 });
 
 describe('formatDate（日期顯示）', () => {
-  it('取日期部分並以斜線分隔', () => {
-    expect(formatDate('2026-11-13')).toBe('2026/11/13');
-    expect(formatDate('2026-11-13T10:30:00')).toBe('2026/11/13');
+  it('只取日期部分', () => {
+    expect(formatDate('2026-11-13')).toBe('2026-11-13');
+    expect(formatDate('2026-11-13T10:30:00')).toBe('2026-11-13');
   });
 
   it('空值顯示空字串', () => {

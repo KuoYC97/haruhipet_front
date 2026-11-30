@@ -195,6 +195,22 @@
     --p-datepicker-date-width: 2.25rem;
     --p-datepicker-date-height: 2.25rem;
   }
+
+  /* 中文月曆標題順序為「年 月」，PrimeNG 沒有對應設定 */
+  ::ng-deep {
+    .p-datepicker-select-month {
+      order: 1;
+    }
+
+    /* flex 讓 template 的前後空白不顯示，「年」緊接年份 */
+    .p-datepicker-select-year {
+      display: inline-flex;
+
+      &::after {
+        content: '年';
+      }
+    }
+  }
 }
 
 /* ---------- 預約列表 ---------- */

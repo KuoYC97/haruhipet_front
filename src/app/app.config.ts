@@ -3,7 +3,7 @@ import { provideRouter } from '@angular/router';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { routes } from './app.routes';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
-import { provideNativeDateAdapter } from '@angular/material/core';
+import { PRIMENG_ZH_TW, provideAppDateLocale } from './core/services/date-locale/date-locale';
 import { providePrimeNG } from 'primeng/config';
 import Aura from '@primeng/themes/aura';
 import { definePreset } from '@primeng/themes';
@@ -40,9 +40,12 @@ export const appConfig: ApplicationConfig = {
     ),
     provideGraphQl(),
     provideAnimationsAsync(),
-    provideNativeDateAdapter(),
+    provideAppDateLocale(),
     // 主色改 sky 色系對齊 --k-input-focus-color；darkModeSelector: false 不跟隨系統深色模式
-    providePrimeNG({ theme: { preset: HaruhiPreset, options: { darkModeSelector: false } } }),
+    providePrimeNG({
+      theme: { preset: HaruhiPreset, options: { darkModeSelector: false } },
+      translation: PRIMENG_ZH_TW,
+    }),
     provideTranslateService({
       defaultLanguage: 'zh-TW',
     }),

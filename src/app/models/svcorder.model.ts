@@ -233,9 +233,9 @@ export function formatDateTime(value: string | null | undefined, timeOnly = fals
   return timeOnly ? time : `${date} ${time}`;
 }
 
-/** ISO 日期（後端 LocalDate）→ "yyyy/MM/dd" */
+/** ISO 日期或日期時間 → "yyyy-MM-dd"，空值為空字串 */
 export function formatDate(value: string | null | undefined): string {
-  return value ? value.slice(0, 10).replaceAll('-', '/') : '';
+  return value ? value.slice(0, 10) : '';
 }
 
 /** 服務訂單列表的一列（GraphQL `svcorders`），訂單查詢頁、會員「消費紀錄」與毛孩「美容紀錄」頁籤共用 */

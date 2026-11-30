@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { InputDateComponent } from './input-date';
 import { ReactiveFormsModule } from '@angular/forms';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
-import { MatNativeDateModule } from '@angular/material/core';
+import { provideAppDateLocale } from '../../../../../core/services/date-locale/date-locale';
 
 describe('InputDateComponent', () => {
   let component: InputDateComponent;
@@ -10,12 +10,8 @@ describe('InputDateComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [
-        InputDateComponent,
-        ReactiveFormsModule,
-        NoopAnimationsModule,
-        MatNativeDateModule, // Datepicker 需要日期適配器
-      ],
+      imports: [InputDateComponent, ReactiveFormsModule, NoopAnimationsModule],
+      providers: [provideAppDateLocale()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(InputDateComponent);
@@ -46,6 +42,19 @@ describe('InputDateComponent', () => {
       component.writeValue('invalid-date-format');
       expect(component.formControl.value).toBeNull();
     });
+  });
+
+  it('輸入框以 yyyy-MM-dd 顯示日期', () => {
+    component.writeValue('1985-06-12');
+    fixture.detectChanges();
+
+    const input: HTMLInputElement = fixture.nativeElement.querySelector('input.date-text');
+    expect(input.value).toBe('1985-06-12');
+  });
+
+  it('開啟日曆按鈕的讀屏文字為繁中', () => {
+    const button: HTMLButtonElement = fixture.nativeElement.querySelector('mat-datepicker-toggle button');
+    expect(button.getAttribute('aria-label')).toBe('開啟日曆');
   });
 
   describe('交互功能測試', () => {

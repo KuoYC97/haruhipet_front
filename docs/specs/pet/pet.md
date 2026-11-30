@@ -89,7 +89,7 @@
 | 欄位key | 標題 | 排序/格式化規則 |
 |---|---|---|
 | status | 狀態 | 格式化：依 `svcorder.md` C-2 顯示服務中、待取件、已結帳 |
-| orderDate | 服務日期 | 預設排序(desc)；格式化：`yyyy/MM/dd` |
+| orderDate | 服務日期 | 預設排序(desc)；格式化：`yyyy-MM-dd` |
 | svcorderId | 訂單編號 | 無 |
 | appointment.appointmentId | 來源預約 | 無來源預約時顯示「現場」 |
 | totalAmount | 應收總額 | 金額格式 |

@@ -1,7 +1,12 @@
 import { Component, forwardRef, input, signal } from '@angular/core';
 import { formatDate } from '@angular/common';
 import { ControlValueAccessor, FormControl, ReactiveFormsModule, NG_VALUE_ACCESSOR } from '@angular/forms';
-import { MatDatepickerModule } from '@angular/material/datepicker';
+import {
+  MatDatepicker,
+  MatDatepickerInput,
+  MatDatepickerToggle,
+  MatDatepickerToggleIcon,
+} from '@angular/material/datepicker';
 import { MatInputModule } from '@angular/material/input';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
@@ -37,7 +42,10 @@ import { MatButtonModule } from '@angular/material/button';
   selector: 'app-input-date',
   standalone: true,
   imports: [
-    MatDatepickerModule,
+    MatDatepicker,
+    MatDatepickerInput,
+    MatDatepickerToggle,
+    MatDatepickerToggleIcon,
     MatInputModule,
     MatFormFieldModule,
     MatIconModule,

@@ -125,4 +125,4 @@ Dialog 編輯欄位表
 - 建立後可否修改適用種類 — 使用者回覆：不可修改。
 - 是否加 `status` — 使用者回覆：加，停用取代刪除（被訂單、預約明細引用）。
 - `unit` 的 `TRIP` 值 — 使用者回覆：移除，到府費走 `homevisit`。
-- `svcorder_item.qty` 的語意 — 預設為「單位數」而非分鐘數；`svcorder.dbml` 該欄 note 仍寫「單位見 extrasvc_price.unit」，`svcorder` 定案時須對齊。
+- `svcorder_item.qty` 的語意 — 預設為「單位數」而非分鐘數。
